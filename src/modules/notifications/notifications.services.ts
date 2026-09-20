@@ -54,6 +54,9 @@ export async function sendPushNotification(
       await prisma.deviceToken.deleteMany({
         where: { token: { in: invalidTokens } }
       });
+      await prisma.adminDeviceToken.deleteMany({
+        where: { token: { in: invalidTokens } }
+      });
       logger.info(`[Push] Pruned ${invalidTokens.length} malformed tokens from database`);
     } catch (err) {
       logger.error(`[Push] Failed to prune malformed tokens:`, err);
@@ -100,6 +103,9 @@ export async function sendPushNotification(
             if (badTokens.length > 0) {
               try {
                 await prisma.deviceToken.deleteMany({
+                  where: { token: { in: badTokens } }
+                });
+                await prisma.adminDeviceToken.deleteMany({
                   where: { token: { in: badTokens } }
                 });
                 logger.info(`[Push] Pruned unregistered tokens:`, { tokens: badTokens });
