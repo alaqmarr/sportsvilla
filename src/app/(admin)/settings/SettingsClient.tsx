@@ -1,8 +1,9 @@
 "use client";
 import React, { useState } from "react";
+import Link from "next/link";
 import { updateSettings } from "@/modules/settings/settings.action";
 import { useAlert } from "@/components/AlertProvider";
-import { FiSave, FiSettings, FiCreditCard } from "react-icons/fi";
+import { FiSave, FiSettings, FiCreditCard, FiCloud, FiArrowRight } from "react-icons/fi";
 import {
   Card,
   Button,
@@ -235,6 +236,28 @@ export default function SettingsClient({ initialSettings }: { initialSettings: R
               </Button>
             </div>
           </form>
+        </div>
+      </Card>
+
+      <Card variant="default" padding="none" className="overflow-hidden">
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-sv-md bg-sv-brand-subtle text-sv-brand flex items-center justify-center flex-shrink-0">
+              <FiCloud size={20} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold font-sans text-sv-text">Cloudflare R2 Object Storage</h2>
+              <p className="text-xs text-sv-text-muted mt-0.5">
+                One-click connect Sportsvilla&apos;s Cloudflare R2 bucket, monitor storage usage, and clean expired files.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/settings/storage"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-sv-sm bg-sv-surface-raised border border-sv-border hover:border-sv-brand text-sm font-medium text-sv-text transition-colors whitespace-nowrap"
+          >
+            Open Storage Console <FiArrowRight size={14} />
+          </Link>
         </div>
       </Card>
 

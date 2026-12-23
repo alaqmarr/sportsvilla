@@ -31,10 +31,12 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiClock,
+  FiHardDrive,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { canViewPage } from "@/core/auth/rbac";
 import { AdminUser } from "@/core/auth/rbac-definitions";
+import { buildAdminBreadcrumbs } from "@/core/navigation/breadcrumbs";
 import { useNfc } from "@/components/nfc/NfcProvider";
 import { Avatar } from "@/components/admin/ui/Avatar";
 import { Badge } from "@/components/admin/ui/Badge";
@@ -246,6 +248,7 @@ export function Navigation({
           { href: "/banners", label: "Homepage Banners", icon: <FiTag /> },
           { href: "/admin", label: "Role & Admin Users", icon: <FiShield /> },
           { href: "/settings", label: "General Settings", icon: <FiSettings /> },
+          { href: "/settings/storage", label: "Cloudflare R2 Storage", icon: <FiHardDrive /> },
           { href: "/settings/phonepe", label: "PhonePe Config", icon: <FiCreditCard /> },
           { href: "/backups", label: "Automated Backups", icon: <FiDatabase /> },
           { href: "/app-versions", label: "App Versions", icon: <FiSmartphone /> },
@@ -267,33 +270,8 @@ export function Navigation({
       .filter((group) => group.links.length > 0);
   }, [linkGroups, admin]);
 
-  // Derive dynamic breadcrumbs from current route pathname
-  const breadcrumbs = useMemo(() => {
-    if (pathname === "/") {
-      return [{ label: "Dashboard", href: "/" }];
-    }
-
-    const segments = pathname.split("/").filter(Boolean);
-    const crumbs: Array<{ label: string; href?: string }> = [
-      { label: "Dashboard", href: "/" },
-    ];
-
-    let accHref = "";
-    segments.forEach((seg, idx) => {
-      accHref += `/${seg}`;
-      const isLast = idx === segments.length - 1;
-      const formattedLabel =
-        routeLabelMap[seg] ||
-        seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, " ");
-
-      crumbs.push({
-        label: formattedLabel,
-        href: isLast ? undefined : accHref,
-      });
-    });
-
-    return crumbs;
-  }, [pathname]);
+  // Derive dynamic, 404-proof breadcrumbs from current route pathname
+  const breadcrumbs = useMemo(() => buildAdminBreadcrumbs(pathname), [pathname]);
 
   const isLinkActive = (href: string) => {
     if (href === "/") {

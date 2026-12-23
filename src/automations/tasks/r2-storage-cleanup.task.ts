@@ -1,6 +1,7 @@
 import { AutomationTask, TaskResult } from '../types';
-import { S3Client, ListObjectsV2Command, DeleteObjectsCommand } from '@aws-sdk/client-s3';
+import { ListObjectsV2Command, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { logger } from '@/core/logging/logger';
+import { getDynamicS3Client } from '@/core/storage/r2-config';
 
 export interface R2CleanupOptions {
   daysOld?: number;
@@ -21,36 +22,13 @@ export class R2StorageCleanupTask implements AutomationTask<R2CleanupOptions, R2
   readonly defaultEnabled = true;
   readonly timeoutMs = 120000; // 2 minutes
 
-  private getS3Client(): { client: S3Client; bucketName: string } | null {
-    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-    const bucketName = process.env.R2_BUCKET_NAME || 'sportsvilla-assets';
-    const endpoint = process.env.R2_ENDPOINT ||
-      (process.env.CLOUDFLARE_ACCOUNT_ID ? `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com` : '');
-
-    if (!accessKeyId || !secretAccessKey || !endpoint) {
-      return null;
-    }
-
-    const client = new S3Client({
-      region: 'auto',
-      endpoint,
-      credentials: {
-        accessKeyId,
-        secretAccessKey,
-      },
-    });
-
-    return { client, bucketName };
-  }
-
   async run(options?: R2CleanupOptions): Promise<TaskResult<R2CleanupDetails>> {
     const errors: string[] = [];
     let uploadsDeleted = 0;
     let tempQrDeleted = 0;
 
-    const r2Config = this.getS3Client();
-    if (!r2Config) {
+    const { client, config } = await getDynamicS3Client();
+    if (!config.hasFullCredentials || !config.isConnectedFlag) {
       logger.info('[R2StorageCleanupTask] Cloudflare R2 storage credentials not configured, skipping cleanup.');
       return {
         success: true,
@@ -62,7 +40,7 @@ export class R2StorageCleanupTask implements AutomationTask<R2CleanupOptions, R2
       };
     }
 
-    const { client, bucketName } = r2Config;
+    const bucketName = config.bucketName;
     const daysOld = options?.daysOld ?? 14;
     const qrHoursOld = options?.qrHoursOld ?? 1;
 

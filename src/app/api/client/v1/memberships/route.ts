@@ -16,6 +16,7 @@ export async function GET(request: Request) {
 
   try {
     const plans = await prisma.membershipPlan.findMany({
+      where: { planType: 'STANDARD' },
       include: { sport: true }
     });
 
@@ -77,6 +78,10 @@ export async function POST(request: Request) {
 
     if (!plan) {
       return jsonResponse({ error: 'Membership plan not found.' }, { status: 404 });
+    }
+
+    if (plan.planType === 'HOURLY') {
+      return jsonResponse({ error: 'Hourly memberships can only be assigned by facility staff.' }, { status: 400 });
     }
 
     const start = startDate ? new Date(startDate) : new Date();

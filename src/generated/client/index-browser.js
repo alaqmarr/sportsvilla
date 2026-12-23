@@ -184,6 +184,7 @@ exports.Prisma.SportScalarFieldEnum = {
   openTime: 'openTime',
   closeTime: 'closeTime',
   slotDurationMinutes: 'slotDurationMinutes',
+  allowInvitations: 'allowInvitations',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -212,6 +213,8 @@ exports.Prisma.MembershipPlanScalarFieldEnum = {
   id: 'id',
   name: 'name',
   sportId: 'sportId',
+  planType: 'planType',
+  totalHours: 'totalHours',
   durationInDays: 'durationInDays',
   price: 'price',
   slotsPerDay: 'slotsPerDay',
@@ -230,6 +233,11 @@ exports.Prisma.MemberMembershipScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   status: 'status',
+  billNumber: 'billNumber',
+  membershipType: 'membershipType',
+  totalHours: 'totalHours',
+  usedHours: 'usedHours',
+  amountPaid: 'amountPaid',
   turfId: 'turfId',
   timeSlot: 'timeSlot',
   allowedDays: 'allowedDays',
@@ -244,6 +252,7 @@ exports.Prisma.AttendanceScalarFieldEnum = {
   status: 'status',
   sportId: 'sportId',
   membershipPlanId: 'membershipPlanId',
+  memberMembershipId: 'memberMembershipId',
   notes: 'notes',
   createdAt: 'createdAt'
 };

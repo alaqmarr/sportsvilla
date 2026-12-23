@@ -8,6 +8,7 @@ export interface SportDataInput {
   openTime?: string;
   closeTime?: string;
   slotDurationMinutes?: number;
+  allowInvitations?: boolean;
 }
 
 export interface TurfAssociationInput {
@@ -58,6 +59,7 @@ export async function createSportCore(
         openTime: data.openTime ?? "06:00",
         closeTime: data.closeTime ?? "23:00",
         slotDurationMinutes: data.slotDurationMinutes ?? 60,
+        allowInvitations: data.allowInvitations ?? true,
         turfs: {
           create: turfIds.map((tid) => ({ turfId: tid })),
         },
@@ -111,6 +113,7 @@ export async function updateSportCore(
         openTime: data.openTime ?? "06:00",
         closeTime: data.closeTime ?? "23:00",
         slotDurationMinutes: data.slotDurationMinutes ?? 60,
+        allowInvitations: data.allowInvitations ?? true,
         turfs: {
           create: turfIds.map((tid) => ({ turfId: tid })),
         },

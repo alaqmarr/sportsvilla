@@ -28,6 +28,10 @@ export interface AssignPlanInput {
   email?: string;
   planId: string;
   startDate: string;
+  endDate?: string;
+  billNumber?: string;
+  totalHours?: number;
+  amountPaid?: number;
   turfId?: string;
   timeSlot?: string;
   allowedDays?: number[];
@@ -37,6 +41,10 @@ export interface UpdateMemberMembershipInput {
   startDate?: string;
   endDate?: string;
   status?: string;
+  billNumber?: string | null;
+  totalHours?: number | null;
+  usedHours?: number;
+  amountPaid?: number | null;
   turfId?: string;
   timeSlot?: string;
 }
@@ -102,6 +110,8 @@ export async function assignPlanCore(data: AssignPlanInput) {
   const plan = await prisma.membershipPlan.findUnique({ where: { id: data.planId } });
   if (!plan) throw new Error("Plan not found");
 
+  const isHourly = plan.planType === "HOURLY";
+
   let targetMemberIds: string[] = [];
 
   if (data.memberIds && data.memberIds.length > 0) {
@@ -133,14 +143,41 @@ export async function assignPlanCore(data: AssignPlanInput) {
     );
   }
 
-  const { start, end } = calculateMembershipDateRange(data.startDate, plan.durationInDays);
+  let start: Date;
+  let end: Date;
+  if (data.endDate && data.endDate.trim().length > 0) {
+    start = getISTDateBounds(data.startDate).start;
+    end = getISTDateBounds(data.endDate).end;
+    if (end.getTime() < start.getTime()) {
+      throw new Error("End date must be on or after the start date.");
+    }
+  } else {
+    const range = calculateMembershipDateRange(data.startDate, plan.durationInDays);
+    start = range.start;
+    end = range.end;
+  }
+
+  const resolvedTotalHours = isHourly
+    ? Number(data.totalHours ?? plan.totalHours ?? 0)
+    : null;
+
+  if (isHourly && (!resolvedTotalHours || !Number.isFinite(resolvedTotalHours) || resolvedTotalHours < 1)) {
+    throw new Error("Hourly memberships require at least 1 hour / check-in allowance.");
+  }
+
+  const resolvedAmountPaid =
+    data.amountPaid !== undefined && Number.isFinite(Number(data.amountPaid))
+      ? Math.max(0, Number(data.amountPaid))
+      : plan.price;
+
+  const billNumber = data.billNumber?.trim() || null;
   const allowedDaysFormatted = parseAllowedDays(data.allowedDays);
 
   const createdMemberships = [];
 
   for (const tMemberId of targetMemberIds) {
     const memberMembership = await prisma.$transaction(async (tx) => {
-      const overlappingPlan = await tx.memberMembership.findFirst({
+      const overlappingPlans = await tx.memberMembership.findMany({
         where: {
           memberId: tMemberId,
           membershipPlanId: data.planId,
@@ -149,7 +186,14 @@ export async function assignPlanCore(data: AssignPlanInput) {
         },
       });
 
-      if (overlappingPlan) {
+      const hasBlockingOverlap = overlappingPlans.some((existing) => {
+        if (isHourly && existing.membershipType === "HOURLY" && existing.totalHours != null) {
+          return existing.usedHours < existing.totalHours;
+        }
+        return true;
+      });
+
+      if (hasBlockingOverlap) {
         throw new Error(
           `Overlapping dates: Member with ID ${tMemberId} already has an active assignment for this plan during this period.`
         );
@@ -162,6 +206,11 @@ export async function assignPlanCore(data: AssignPlanInput) {
           startDate: start,
           endDate: end,
           status: "ACTIVE",
+          billNumber,
+          membershipType: isHourly ? "HOURLY" : "STANDARD",
+          totalHours: isHourly ? Math.floor(resolvedTotalHours as number) : null,
+          usedHours: 0,
+          amountPaid: resolvedAmountPaid,
           turfId: data.turfId || null,
           timeSlot: data.timeSlot || null,
           allowedDays: allowedDaysFormatted,
@@ -204,6 +253,18 @@ export async function updateMemberMembershipCore(id: string, data: UpdateMemberM
   }
   if (data.status) {
     updateData.status = data.status;
+  }
+  if (data.billNumber !== undefined) {
+    updateData.billNumber = data.billNumber ? data.billNumber.trim() : null;
+  }
+  if (data.totalHours !== undefined) {
+    updateData.totalHours = data.totalHours === null ? null : Math.max(1, Math.floor(Number(data.totalHours)));
+  }
+  if (data.usedHours !== undefined) {
+    updateData.usedHours = Math.max(0, Math.floor(Number(data.usedHours)));
+  }
+  if (data.amountPaid !== undefined) {
+    updateData.amountPaid = data.amountPaid === null ? null : Math.max(0, Number(data.amountPaid));
   }
   if (data.turfId !== undefined) {
     updateData.turfId = data.turfId || null;

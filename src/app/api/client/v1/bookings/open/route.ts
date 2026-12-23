@@ -16,6 +16,9 @@ export async function GET(request: Request) {
         startTime: {
           gte: new Date(),
         },
+        sport: {
+          allowInvitations: true,
+        },
       },
       include: {
         turf: true,

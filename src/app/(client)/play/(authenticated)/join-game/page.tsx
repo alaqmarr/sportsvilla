@@ -13,6 +13,9 @@ export default async function JoinGamePage() {
       startTime: {
         gte: new Date(),
       },
+      sport: {
+        allowInvitations: true,
+      },
     },
     include: {
       turf: true,
@@ -33,8 +36,9 @@ export default async function JoinGamePage() {
     },
   });
 
-  // Fetch Sports
+  // Fetch Sports that allow invitations
   const sports = await prisma.sport.findMany({
+    where: { allowInvitations: true },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
   });

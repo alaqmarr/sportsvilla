@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
+import { randomUUID } from 'crypto';
 import { prisma } from '@/core/database/prisma';
 import { authenticateClient } from '@/core/auth/auth-middleware';
 import { jsonResponse, apiLog } from '@/core/logging/api-logger';
-import { whatsappDb } from '@/core/database/whatsappDb';
 import { sendWhatsAppPlayerJoinedNotification } from '@/modules/whatsapp/player-joined.template';
-import { sendWalletTransactionPush } from '@/modules/notifications/notifications.services';
 import { logger } from '@/core/logging/logger';
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -17,13 +16,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const bookingId = params.id;
 
   try {
-    const body = await request.json().catch(() => ({}));
-    const { walletAmountToUse = 0, walletOtp, pointsAmountToUse = 0, couponCode } = body;
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
       include: {
         participants: true,
         turf: true,
+        sport: true,
       },
     });
 
@@ -33,6 +31,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
     if (booking.status === 'CANCELLED') {
       return jsonResponse({ error: 'This game has been cancelled.' }, { status: 400 });
+    }
+
+    if (booking.sport && booking.sport.allowInvitations === false) {
+      return jsonResponse({ error: 'This sport does not allow invitations or additional players.' }, { status: 400 });
     }
 
     if (new Date(booking.startTime) < new Date()) {
@@ -49,101 +51,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return jsonResponse({ error: 'Game is full. Maximum player limit reached.' }, { status: 409 });
     }
 
-    // --- Payment Calculation ---
-    // Joiner pays a fraction of the total price
-    const joinerPrice = booking.price / maxPlayers;
-
-    // Validate Coupon if provided
-    let discountAmount = 0;
-    if (couponCode) {
-      const coupon = await prisma.coupon.findUnique({
-        where: { code: String(couponCode).toUpperCase() }
-      });
-      if (coupon && coupon.isActive) {
-        if (coupon.discountAmount !== null && coupon.discountAmount > 0) {
-          discountAmount = coupon.discountAmount;
-        } else if (coupon.discountPercentage !== null && coupon.discountPercentage > 0) {
-          discountAmount = (joinerPrice * coupon.discountPercentage) / 100;
-        }
-        if (coupon.maxDiscount !== null && discountAmount > coupon.maxDiscount) discountAmount = coupon.maxDiscount;
-        if (discountAmount > joinerPrice) discountAmount = joinerPrice;
-        discountAmount = Math.floor(discountAmount);
-      }
-    }
-
-    const subtotal = joinerPrice - discountAmount;
-    
-    const memberData = await prisma.member.findUnique({ where: { id: member.id } });
-    const currentWallet = memberData?.walletBalance || 0;
-    const currentPoints = memberData?.loyaltyPoints || 0;
-
-    let walletDeductionRupees = 0;
-    const requestedWallet = Number(walletAmountToUse) || 0;
-    if (requestedWallet > 0) {
-      walletDeductionRupees = Math.min(requestedWallet, currentWallet / 100, subtotal);
-    }
-    
-    if (walletDeductionRupees > 0) {
-      if (!walletOtp) {
-        return jsonResponse({ error: 'Wallet OTP is required to use wallet balance.' }, { status: 400 });
-      }
-
-      const cleanMobile = member.mobile.replace('+91', '').replace(/[^0-9]/g, '');
-      const otpRecord = await whatsappDb.whatsAppOtp.findFirst({
-        where: {
-          phoneNumber: { contains: cleanMobile },
-          otp: walletOtp,
-          purpose: 'WALLET_TXN',
-        },
-        orderBy: { createdAt: 'desc' }
-      });
-
-      if (!otpRecord) {
-        return jsonResponse({ error: 'Invalid or missing OTP for wallet transaction.' }, { status: 400 });
-      }
-
-      if (otpRecord.verified) {
-        return jsonResponse({ error: 'This OTP has already been used.' }, { status: 400 });
-      }
-
-      if (new Date() > new Date(otpRecord.expiresAt)) {
-        return jsonResponse({ error: 'This OTP has expired.' }, { status: 400 });
-      }
-
-      // Mark OTP as verified
-      await whatsappDb.whatsAppOtp.update({
-        where: { id: otpRecord.id },
-        data: { verified: true }
-      });
-    }
-    
-    let pointsDeduction = 0;
-    const requestedPoints = Number(pointsAmountToUse) || 0;
-    if (requestedPoints > 0) {
-      pointsDeduction = Math.min(requestedPoints, currentPoints, subtotal - walletDeductionRupees);
-    }
-
-    const amountDue = Math.max(0, Math.round((subtotal - walletDeductionRupees - pointsDeduction) * 100) / 100);
-
-    // SEC-09: Require online payment if subtotal > 0 and amountDue > 0.
-    // Do NOT create confirmed participant, do NOT decrement slot count, and do NOT award loyalty points.
-    if (subtotal > 0 && amountDue > 0) {
-      return jsonResponse({
-        success: false,
-        error: `Payment of ₹${amountDue} required to join this game. Online payment is required.`,
-        status: 'PAYMENT_PENDING',
-        amountDue,
-        booking: {
-          id: booking.id,
-          status: 'PAYMENT_PENDING',
-          amountDue,
-        },
-      }, { status: 400 });
-    }
-
-    // Calculate SV Points Earned on subtotal (net amount) - only awarded when payment is fully covered/settled
-    const pointsEarned = amountDue === 0 ? Math.floor(subtotal * 0.01) : 0;
-
+    // Joining is free for invited players: host is responsible for full court booking fee
     await prisma.$transaction(async (tx) => {
       // Re-fetch booking inside tx to prevent race conditions
       const txBooking = await tx.booking.findUnique({
@@ -157,19 +65,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         throw new Error('Game is full. Maximum player limit reached.');
       }
 
-      // Re-fetch member to prevent double spending
-      const txMember = await tx.member.findUnique({ where: { id: member.id } });
-      if (!txMember) throw new Error('Member not found');
-      
-      if (walletDeductionRupees > 0 && txMember.walletBalance < Math.floor(walletDeductionRupees * 100)) {
-        throw new Error('Insufficient wallet balance');
-      }
-      
-      if (pointsDeduction > 0 && txMember.loyaltyPoints < pointsDeduction) {
-        throw new Error('Insufficient points balance');
-      }
-
-      // Create participant
+      // Create confirmed participant
       await tx.bookingParticipant.create({
         data: {
           bookingId: booking.id,
@@ -188,70 +84,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         },
       });
 
-      // Deduct Wallet
-      if (walletDeductionRupees > 0) {
-        await tx.member.update({
-          where: { id: member.id },
-          data: { walletBalance: { decrement: Math.floor(walletDeductionRupees * 100) } }
-        });
-        
-        await tx.walletTransaction.create({
-          data: {
-            amount: Math.floor(walletDeductionRupees * 100),
-            type: 'DEBIT',
-            memberId: member.id,
-            description: `Used wallet to join game: ${booking.turf?.name}`
-          }
-        });
-      }
-
-      // Deduct Points
-      if (pointsDeduction > 0) {
-        await tx.member.update({
-          where: { id: member.id },
-          data: { loyaltyPoints: { decrement: pointsDeduction } }
-        });
-        
-        await tx.loyaltyHistory.create({
-          data: {
-            memberId: member.id,
-            points: pointsDeduction,
-            type: 'REDEEMED',
-            source: 'BOOKING',
-            description: `Redeemed to join game ${booking.id}`
-          }
-        });
-      }
-
-      // Earn Points
-      if (pointsEarned > 0) {
-        await tx.member.update({
-          where: { id: member.id },
-          data: { loyaltyPoints: { increment: pointsEarned } }
-        });
-        
-        await tx.loyaltyHistory.create({
-          data: {
-            memberId: member.id,
-            points: pointsEarned,
-            type: 'EARNED',
-            source: 'BOOKING',
-            description: `Points earned for joining game ${booking.id}`
-          }
-        });
-      }
-    });
-
-    if (walletDeductionRupees > 0) {
-      sendWalletTransactionPush(
-        member.id,
-        walletDeductionRupees,
-        'DEBIT',
-        `Used wallet to join game: ${booking.turf?.name || 'Sports Court'}`
-      ).catch((err) => {
-        logger.error('[Push Hook Error] Join game wallet deduction push failed', err);
+      // Create an Entry Ticket for the joined player so venue scanning works seamlessly
+      await tx.ticket.create({
+        data: {
+          bookingId: booking.id,
+          qrCode: `TICKET-${randomUUID()}`,
+          guestName: member.name || 'Player',
+          status: 'VALID',
+        },
       });
-    }
+    });
 
     const updatedBooking = await prisma.booking.findUnique({
       where: { id: bookingId },
@@ -367,6 +209,24 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
           },
         },
       });
+
+      const leavingMember = await tx.member.findUnique({
+        where: { id: memberToRemoveId },
+        select: { name: true },
+      });
+      if (leavingMember?.name) {
+        const ticketToDelete = await tx.ticket.findFirst({
+          where: {
+            bookingId: booking.id,
+            guestName: leavingMember.name,
+            status: 'VALID',
+            usedAt: null,
+          },
+        });
+        if (ticketToDelete) {
+          await tx.ticket.delete({ where: { id: ticketToDelete.id } });
+        }
+      }
     });
 
     return jsonResponse({

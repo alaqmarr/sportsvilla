@@ -100,11 +100,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
     const existing = await prisma.booking.findUnique({
       where: { id: params.id },
-      include: { member: true }
+      include: { member: true, sport: true }
     });
 
     if (!existing) {
       return jsonResponse({ error: "Booking not found" }, { status: 404 });
+    }
+
+    if (existing.sport && existing.sport.allowInvitations === false && (visibility === 'OPEN' || visibility === 'INVITE_ONLY')) {
+      return jsonResponse({ error: "Invitations and open matchmaking are not permitted for this sport." }, { status: 400 });
     }
 
     if (!isAdmin && member) {

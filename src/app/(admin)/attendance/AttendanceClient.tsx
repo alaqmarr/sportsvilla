@@ -140,17 +140,22 @@ export default function AttendanceClient({ initialRecords }: { initialRecords: a
     setLoading(false);
   }
 
-  async function handleMarkAttendance(planId: string, sportId: string) {
+  async function handleMarkAttendance(planId: string, sportId: string, memberMembershipId?: string) {
     if (!member) return;
-    setProcessingId(planId);
+    setProcessingId(memberMembershipId || planId);
     try {
       const newRecord = await markAttendance({
         memberId: member.id,
         membershipPlanId: planId,
-        sportId: sportId
+        sportId: sportId,
+        memberMembershipId,
       });
       playSound('success');
-      showAlert("Check-in Successful", "Member has been successfully checked in.", "success");
+      const remainingMsg =
+        typeof (newRecord as any)?.remainingHours === 'number' && typeof (newRecord as any)?.totalHours === 'number'
+          ? ` ${(newRecord as any).remainingHours} of ${(newRecord as any).totalHours} hours remaining.`
+          : '';
+      showAlert("Check-in Successful", `Member has been successfully checked in.${remainingMsg}`, "success");
       
       // Update local timeline
       setRecords([newRecord, ...records]);
@@ -180,7 +185,8 @@ export default function AttendanceClient({ initialRecords }: { initialRecords: a
             const newRecord = await markAttendance({
               memberId: m.id,
               membershipPlanId: activePlan.membershipPlanId,
-              sportId: activePlan.membershipPlan.sportId
+              sportId: activePlan.membershipPlan.sportId,
+              memberMembershipId: activePlan.id,
             });
             newRecords.push(newRecord);
             successCount++;
@@ -321,50 +327,83 @@ export default function AttendanceClient({ initialRecords }: { initialRecords: a
               ) : (
                 <div className="grid sm:grid-cols-2 gap-4">
                   {member.memberships.map((m: any) => {
-                    const isActive = m.status === 'ACTIVE' && new Date(m.endDate) >= new Date();
+                    const isHourly = m.membershipType === 'HOURLY' || m.totalHours != null || Boolean(m.stats?.isHourly);
+                    const remainingHours = isHourly ? Math.max(0, (m.stats?.remainingHours ?? ((m.totalHours || 0) - (m.usedHours || 0)))) : null;
+                    const isExhausted = isHourly && (remainingHours ?? 0) <= 0;
+                    const isActive = m.status === 'ACTIVE' && new Date(m.endDate) >= new Date() && !isExhausted;
+                    const btnKey = m.id || m.membershipPlanId;
                     return (
                       <div 
                         key={m.id} 
                         className={
                           isActive 
-                            ? 'p-5 rounded-sv-lg bg-sv-surface-raised border border-[#2a2d3e] border-sv-success-border border-[#2a2d3e]/40 hover:border-sv-status-success transition-colors' 
-                            : 'p-5 rounded-sv-lg bg-sv-surface-raised border border-[#2a2d3e] border-sv-border border-[#2a2d3e] opacity-50'
+                            ? 'p-5 rounded-sv-lg bg-sv-surface-raised border border-sv-success-border/40 hover:border-sv-status-success transition-colors' 
+                            : 'p-5 rounded-sv-lg bg-sv-surface-raised border border-sv-border opacity-60'
                         }
                       >
-                        <div className="text-sv-status-success text-xs uppercase tracking-wider font-semibold mb-1">{m.membershipPlan?.sport?.name}</div>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <div className="text-sv-status-success text-xs uppercase tracking-wider font-semibold">{m.membershipPlan?.sport?.name}</div>
+                          <div className="flex items-center gap-1.5">
+                            {isHourly && (
+                              <Badge variant="warning" size="sm">Hourly</Badge>
+                            )}
+                            {m.billNumber && (
+                              <Badge variant="neutral" size="sm" className="font-mono">#{m.billNumber}</Badge>
+                            )}
+                          </div>
+                        </div>
                         <div className="text-sv-text font-semibold mb-3">{m.membershipPlan?.name}</div>
                         
                         {m.stats && (
-                          <div className="grid grid-cols-3 gap-2 mb-4 bg-sv-bg rounded-sv-md p-2.5 border border-[#2a2d3e] border-sv-border border-[#2a2d3e]">
-                            <div className="text-center">
-                              <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Left</div>
-                              <div className="text-sv-text font-bold">{m.stats.daysLeft}d</div>
+                          isHourly ? (
+                            <div className="grid grid-cols-3 gap-2 mb-4 bg-sv-bg rounded-sv-md p-2.5 border border-sv-border">
+                              <div className="text-center">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Hours Left</div>
+                                <div className={`font-bold ${isExhausted ? 'text-sv-status-error' : (remainingHours ?? 0) <= 2 ? 'text-sv-warning-text' : 'text-sv-status-success'}`}>
+                                  {remainingHours}/{m.stats.totalHours ?? m.totalHours}
+                                </div>
+                              </div>
+                              <div className="text-center border-x border-sv-border">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Used</div>
+                                <div className="text-sv-text font-bold">{m.stats.usedHours ?? m.usedHours ?? 0}</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Days Left</div>
+                                <div className="text-sv-text font-bold">{m.stats.daysLeft}d</div>
+                              </div>
                             </div>
-                            <div className="text-center border-x border-sv-border border-[#2a2d3e]">
-                              <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Attended</div>
-                              <div className="text-sv-status-success font-bold">{m.stats.attended}</div>
+                          ) : (
+                            <div className="grid grid-cols-3 gap-2 mb-4 bg-sv-bg rounded-sv-md p-2.5 border border-sv-border">
+                              <div className="text-center">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Left</div>
+                                <div className="text-sv-text font-bold">{m.stats.daysLeft}d</div>
+                              </div>
+                              <div className="text-center border-x border-sv-border">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Attended</div>
+                                <div className="text-sv-status-success font-bold">{m.stats.attended}</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Missed</div>
+                                <div className="text-sv-status-error font-bold">{m.stats.missed}</div>
+                              </div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-[10px] text-sv-text-muted uppercase tracking-wider font-semibold">Missed</div>
-                              <div className="text-sv-status-error font-bold">{m.stats.missed}</div>
-                            </div>
-                          </div>
+                          )
                         )}
 
                         {isActive ? (
                           <Button 
                             variant="primary"
-                            onClick={() => handleMarkAttendance(m.membershipPlanId, m.membershipPlan.sportId)}
-                            isLoading={processingId === m.membershipPlanId}
-                            disabled={processingId === m.membershipPlanId}
+                            onClick={() => handleMarkAttendance(m.membershipPlanId, m.membershipPlan.sportId, m.id)}
+                            isLoading={processingId === btnKey}
+                            disabled={processingId === btnKey}
                             className="w-full"
                           >
                             <FiCheckCircle size={16} /> 
-                            {processingId === m.membershipPlanId ? "CHECKING IN..." : "CHECK IN"}
+                            {processingId === btnKey ? "CHECKING IN..." : "CHECK IN"}
                           </Button>
                         ) : (
-                          <div className="text-xs text-sv-error-text font-semibold tracking-wider text-center py-2.5 bg-sv-error-subtle rounded-sv-md border border-[#2a2d3e] border-sv-error-border border-[#2a2d3e]">
-                            EXPIRED
+                          <div className="text-xs text-sv-error-text font-semibold tracking-wider text-center py-2.5 bg-sv-error-subtle rounded-sv-md border border-sv-error-border">
+                            {isExhausted ? "HOURS EXHAUSTED" : "EXPIRED"}
                           </div>
                         )}
                       </div>

@@ -339,7 +339,128 @@ export class NfcCheckinService {
           }
         }
 
-        // Daily visits cap check
+        const isHourly = mm.membershipType === "HOURLY" || mm.totalHours != null;
+
+        if (isHourly) {
+          const total = mm.totalHours ?? 0;
+          if (mm.usedHours >= total) {
+            continue; // Exhausted, try next active plan
+          }
+
+          let attendanceId = "";
+          let attendanceSucceeded = false;
+          let remainingAfter = 0;
+
+          try {
+            await prisma.$transaction(async (tx) => {
+              const atomicMm = await tx.memberMembership.findUnique({
+                where: { id: mm.id },
+              });
+              if (!atomicMm || atomicMm.status !== "ACTIVE" || atomicMm.usedHours >= total) {
+                throw new Error("HOURLY_CAP_REACHED");
+              }
+
+              const nextUsed = atomicMm.usedHours + 1;
+              remainingAfter = Math.max(0, total - nextUsed);
+
+              await tx.memberMembership.update({
+                where: { id: mm.id },
+                data: {
+                  usedHours: { increment: 1 },
+                  ...(nextUsed >= total ? { status: "EXPIRED" } : {}),
+                },
+              });
+
+              const att = await tx.attendance.create({
+                data: {
+                  memberId: member.id,
+                  sportId: plan.sportId,
+                  membershipPlanId: plan.id,
+                  memberMembershipId: mm.id,
+                  notes: `NFC Kiosk Check-in (${remainingAfter}/${total} hrs left)`,
+                  status: "PRESENT",
+                  date: now,
+                },
+              });
+              attendanceId = att.id;
+
+              if (plan.rewardPointsPerCheckin > 0) {
+                await tx.member.update({
+                  where: { id: member.id },
+                  data: { loyaltyPoints: { increment: plan.rewardPointsPerCheckin } },
+                });
+
+                await tx.loyaltyHistory.create({
+                  data: {
+                    memberId: member.id,
+                    points: plan.rewardPointsPerCheckin,
+                    type: "EARNED",
+                    source: "CHECKIN",
+                    description: `Earned for NFC hourly membership attendance: ${plan.name}`,
+                  },
+                });
+              }
+
+              await tx.nfcCard.update({
+                where: { id: card.id },
+                data: { lastUsedAt: now },
+              });
+
+              await tx.nfcTransaction.create({
+                data: {
+                  cardId: card.id,
+                  cardUid,
+                  memberId: member.id,
+                  type: "CHECKIN",
+                  status: "SUCCESS",
+                  amount: 0,
+                  deviceType,
+                  readerLocation: location,
+                  metadata: JSON.stringify({
+                    action: "MEMBERSHIP_ATTENDANCE",
+                    attendanceId: att.id,
+                    memberMembershipId: mm.id,
+                    membershipType: "HOURLY",
+                    remainingHours: remainingAfter,
+                    totalHours: total,
+                    planId: plan.id,
+                    planName: plan.name,
+                    sportName: plan.sport?.name,
+                  }),
+                },
+              });
+            });
+            attendanceSucceeded = true;
+          } catch (err: any) {
+            if (err.message === "HOURLY_CAP_REACHED") {
+              continue;
+            }
+            throw err;
+          }
+
+          if (attendanceSucceeded) {
+            await bumpSyncTimestamp("attendance");
+            return {
+              success: true,
+              action: "MEMBERSHIP_ATTENDANCE",
+              message: `Checked in! ${remainingAfter} of ${total} hours remaining on ${plan.name}.`,
+              member: {
+                id: member.id,
+                name: member.name,
+                mobile: member.mobile,
+                walletBalanceRupees: Number((member.walletBalance / 100).toFixed(2)),
+              },
+              details: {
+                attendanceId,
+                membershipPlanName: plan.name,
+                sportName: plan.sport?.name,
+              },
+            };
+          }
+          continue;
+        }
+
+        // Daily visits cap check for STANDARD plans
         const todayVisits = await prisma.attendance.count({
           where: {
             memberId: member.id,
@@ -378,6 +499,7 @@ export class NfcCheckinService {
                   memberId: member.id,
                   sportId: plan.sportId,
                   membershipPlanId: plan.id,
+                  memberMembershipId: mm.id,
                   notes: "NFC Kiosk Check-in",
                   status: "PRESENT",
                   date: now,

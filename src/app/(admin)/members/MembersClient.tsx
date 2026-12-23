@@ -37,7 +37,10 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
     return members.filter(m => 
       m.name.toLowerCase().includes(lowerQuery) || 
       m.mobile.includes(lowerQuery) ||
-      m.id.toLowerCase().includes(lowerQuery)
+      m.id.toLowerCase().includes(lowerQuery) ||
+      (m.memberships || []).some((mem: any) =>
+        String(mem.billNumber || "").toLowerCase().includes(lowerQuery)
+      )
     );
   }, [members, searchQuery]);
 
@@ -66,12 +69,17 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
   const [familyMembers, setFamilyMembers] = useState([{ name: "", email: "" }]);
 
   // Assign Plan State
+  const [assignMode, setAssignMode] = useState<'STANDARD' | 'HOURLY'>('STANDARD');
   const [assignMobile, setAssignMobile] = useState("");
   const [assignName, setAssignName] = useState("");
   const [assignEmail, setAssignEmail] = useState("");
   const [assignMemberIds, setAssignMemberIds] = useState<string[]>([]);
   const [assignPlanId, setAssignPlanId] = useState("");
+  const [assignBillNumber, setAssignBillNumber] = useState("");
   const [startDate, setStartDate] = useState(todayIST());
+  const [assignEndDate, setAssignEndDate] = useState(todayIST());
+  const [assignTotalHours, setAssignTotalHours] = useState<number>(15);
+  const [assignAmountPaid, setAssignAmountPaid] = useState<number>(0);
   const [assignTurfId, setAssignTurfId] = useState("");
   const [assignStartTime, setAssignStartTime] = useState("");
   const [assignEndTime, setAssignEndTime] = useState("");
@@ -84,6 +92,10 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
   const [editMembershipStart, setEditMembershipStart] = useState("");
   const [editMembershipEnd, setEditMembershipEnd] = useState("");
   const [editMembershipStatus, setEditMembershipStatus] = useState("ACTIVE");
+  const [editMembershipBillNumber, setEditMembershipBillNumber] = useState("");
+  const [editMembershipTotalHours, setEditMembershipTotalHours] = useState<number>(15);
+  const [editMembershipUsedHours, setEditMembershipUsedHours] = useState<number>(0);
+  const [editMembershipAmountPaid, setEditMembershipAmountPaid] = useState<number>(0);
   const [editMembershipTurfId, setEditMembershipTurfId] = useState("");
   const [editMembershipStartTime, setEditMembershipStartTime] = useState("");
   const [editMembershipEndTime, setEditMembershipEndTime] = useState("");
@@ -108,6 +120,20 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
   const [qrCodeData, setQrCodeData] = useState("");
 
   const selectedAssignPlan = useMemo(() => plans.find((p) => p.id === assignPlanId), [assignPlanId, plans]);
+  const filteredAssignPlans = useMemo(
+    () => plans.filter((p) => (p.planType || 'STANDARD') === assignMode),
+    [plans, assignMode]
+  );
+
+  const computeEndDateStr = (startStr: string, days: number) => {
+    const base = new Date(`${startStr}T00:00:00`);
+    if (Number.isNaN(base.getTime())) return startStr;
+    base.setDate(base.getDate() + Math.max(0, days - 1));
+    const y = base.getFullYear();
+    const m = String(base.getMonth() + 1).padStart(2, '0');
+    const d = String(base.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
 
   const families = useMemo(() => {
     const map = new Map<string, any[]>();
@@ -169,7 +195,22 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
   }
 
   function openAssignModal() {
-    setAssignMobile(""); setAssignName(""); setAssignEmail(""); setAssignPlanId(""); setAssignMemberIds([]);
+    setAssignMode('STANDARD');
+    setAssignMobile("");
+    setAssignName("");
+    setAssignEmail("");
+    setAssignPlanId("");
+    setAssignMemberIds([]);
+    setAssignBillNumber("");
+    const today = todayIST();
+    setStartDate(today);
+    setAssignEndDate(computeEndDateStr(today, 30));
+    setAssignTotalHours(15);
+    setAssignAmountPaid(0);
+    setAssignTurfId("");
+    setAssignStartTime("");
+    setAssignEndTime("");
+    setAssignAllowedDays([0,1,2,3,4,5,6]);
     setShowPlanModal(true);
   }
 
@@ -242,7 +283,11 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
         name: existingAssignMembers.length > 0 ? undefined : assignName, 
         email: existingAssignMembers.length > 0 ? undefined : assignEmail || undefined,
         planId: assignPlanId, 
+        billNumber: assignBillNumber.trim() || undefined,
         startDate,
+        endDate: assignMode === 'HOURLY' ? assignEndDate : undefined,
+        totalHours: assignMode === 'HOURLY' ? Number(assignTotalHours) : undefined,
+        amountPaid: Number(assignAmountPaid),
         turfId: assignTurfId || undefined,
         timeSlot: (assignStartTime && assignEndTime) ? `${assignStartTime} - ${assignEndTime}` : undefined,
         allowedDays: assignAllowedDays.length < 7 ? assignAllowedDays : undefined
@@ -260,6 +305,10 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
     setEditMembershipStart(new Date(membership.startDate).toISOString().split('T')[0]);
     setEditMembershipEnd(new Date(membership.endDate).toISOString().split('T')[0]);
     setEditMembershipStatus(membership.status);
+    setEditMembershipBillNumber(membership.billNumber || "");
+    setEditMembershipTotalHours(membership.totalHours ?? membership.membershipPlan?.totalHours ?? 15);
+    setEditMembershipUsedHours(membership.usedHours || 0);
+    setEditMembershipAmountPaid(membership.amountPaid ?? membership.membershipPlan?.price ?? 0);
     setEditMembershipTurfId(membership.turfId || "");
     const parts = (membership.timeSlot || "").split(" - ");
     setEditMembershipStartTime(parts[0] || "");
@@ -272,10 +321,15 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
     if (!editingMembership) return;
     setMembershipLoading(true);
     try {
-      const data = await updateMemberMembership(editingMembership.id, {
+      const isHourly = editingMembership.membershipType === 'HOURLY' || editingMembership.totalHours != null;
+      await updateMemberMembership(editingMembership.id, {
         startDate: editMembershipStart,
         endDate: editMembershipEnd,
         status: editMembershipStatus,
+        billNumber: editMembershipBillNumber.trim() || null,
+        totalHours: isHourly ? Number(editMembershipTotalHours) : undefined,
+        usedHours: isHourly ? Number(editMembershipUsedHours) : undefined,
+        amountPaid: Number(editMembershipAmountPaid),
         turfId: editMembershipTurfId || undefined,
         timeSlot: (editMembershipStartTime && editMembershipEndTime) ? `${editMembershipStartTime} - ${editMembershipEndTime}` : undefined,
       });
@@ -522,19 +576,36 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
                       <td className="px-6 py-5 text-sm border-b border-sv-border border-[#2a2d3e]">
                         <div className="flex flex-col gap-2">
                           {member.memberships?.length ? member.memberships.map((m: any) => {
-                            const isActive = m.status === 'ACTIVE' && new Date(m.endDate) >= new Date();
+                            const isHourly = m.membershipType === 'HOURLY' || m.totalHours != null;
+                            const remainingHours = isHourly ? Math.max(0, (m.totalHours || 0) - (m.usedHours || 0)) : null;
+                            const isExhausted = isHourly && (remainingHours ?? 0) <= 0;
+                            const isActive = m.status === 'ACTIVE' && new Date(m.endDate) >= new Date() && !isExhausted;
                             return (
-                              <div key={m.id} className={`text-xs py-1 px-3 rounded-md flex justify-between items-center ${isActive ? 'bg-emerald-500/10 border border-[#2a2d3e] border-emerald-500/20 text-emerald-400' : 'bg-sv-surface border border-[#2a2d3e] border-sv-border border-[#2a2d3e] text-gray-500 opacity-60'}`}>
-                                <div className="flex flex-col">
-                                  <span className="font-bold tracking-wide uppercase">{m.membershipPlan?.name} ({m.membershipPlan?.sport?.name})</span>
+                              <div key={m.id} className={`text-xs py-1.5 px-3 rounded-md flex justify-between items-center gap-2 ${isActive ? (isHourly ? 'bg-amber-500/10 border border-amber-500/30 text-amber-300' : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400') : 'bg-sv-surface border border-sv-border text-gray-500 opacity-65'}`}>
+                                <div className="flex flex-col gap-0.5 min-w-0">
+                                  <div className="flex items-center flex-wrap gap-1.5">
+                                    <span className="font-bold tracking-wide">{m.membershipPlan?.name} ({m.membershipPlan?.sport?.name})</span>
+                                    {isHourly && (
+                                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${isExhausted ? 'bg-red-500/20 text-red-400' : (remainingHours ?? 0) <= 2 ? 'bg-amber-500/25 text-amber-300' : 'bg-sv-brand/20 text-orange-300'}`}>
+                                        HOURLY · {m.usedHours || 0}/{m.totalHours} hrs
+                                      </span>
+                                    )}
+                                    {m.billNumber && (
+                                      <span className="px-1.5 py-0.5 rounded bg-sv-bg border border-sv-border text-[10px] font-mono text-gray-300">
+                                        Bill #{m.billNumber}
+                                      </span>
+                                    )}
+                                  </div>
                                   {(m.turf || m.timeSlot) && (
-                                    <span className="text-[10px] mt-0.5 opacity-80 font-medium">
+                                    <span className="text-[10px] opacity-80 font-medium">
                                       {m.turf?.name || "Any Court"} {m.timeSlot && `• ${m.timeSlot}`}
                                     </span>
                                   )}
                                 </div>
-                                <div className="flex items-center gap-3">
-                                  <span className="opacity-80 font-medium tracking-tight">Expires: {formatIST(new Date(m.endDate), 'MMM d')}</span>
+                                <div className="flex items-center gap-3 flex-shrink-0">
+                                  <span className="opacity-80 font-medium tracking-tight">
+                                    {isExhausted ? 'Exhausted' : `Expires: ${formatIST(new Date(m.endDate), 'MMM d')}`}
+                                  </span>
                                   <div className="flex items-center gap-1 border-l border-gray-700/50 pl-3">
                                     <button onClick={() => openEditMembershipModal(m)} className="hover:text-white transition-colors p-1"><FiEdit2 size={12} /></button>
                                     <button onClick={() => handleDeleteMembership(m.id)} className="hover:text-red-400 transition-colors p-1"><FiTrash2 size={12} /></button>
@@ -542,7 +613,7 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
                                 </div>
                               </div>
                             );
-                          }) : <span className="text-xs text-red-400 font-semibold bg-red-500/10 border border-[#2a2d3e] border-red-500/20 px-3 py-1 rounded-md inline-block">No Active Plans</span>}
+                          }) : <span className="text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-md inline-block">No Active Plans</span>}
                         </div>
                       </td>
                       <td className="px-6 py-5 text-sm border-b border-sv-border border-[#2a2d3e]">
@@ -784,15 +855,118 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
               )}
 
               <div className="mb-5">
-                <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Select Membership Plan</label>
-                <select className="w-full bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm" value={assignPlanId} onChange={e => { setAssignPlanId(e.target.value); setAssignMemberIds([]); }} required>
-                  <option value="">-- Choose Plan --</option>
-                  {plans.map(p => <option key={p.id} value={p.id}>{p.name} - {p.sport?.name} {p.isFamilyPlan && `(Family Size: ${p.familySize})`}</option>)}
-                </select>
+                <label className="block text-xs font-semibold text-gray-400 mb-2">Membership Type</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssignMode('STANDARD');
+                      setAssignPlanId('');
+                      setAssignMemberIds([]);
+                    }}
+                    className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                      assignMode === 'STANDARD'
+                        ? 'bg-orange-500/15 border-orange-500 text-orange-400'
+                        : 'bg-sv-bg border-sv-border text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    Standard Membership
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssignMode('HOURLY');
+                      setAssignPlanId('');
+                      setAssignMemberIds([]);
+                    }}
+                    className={`px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                      assignMode === 'HOURLY'
+                        ? 'bg-amber-500/15 border-amber-500 text-amber-300'
+                        : 'bg-sv-bg border-sv-border text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    Hourly Membership
+                  </button>
+                </div>
               </div>
 
               <div className="mb-5">
-                <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Allowed Days</label>
+                <label className="block text-xs font-semibold text-gray-400 mb-2">
+                  {assignMode === 'HOURLY' ? 'Select Hourly Package' : 'Select Membership Plan'}
+                </label>
+                <select
+                  className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
+                  value={assignPlanId}
+                  onChange={e => {
+                    const nextId = e.target.value;
+                    setAssignPlanId(nextId);
+                    setAssignMemberIds([]);
+                    const chosen = plans.find((p) => p.id === nextId);
+                    if (chosen) {
+                      setAssignAmountPaid(chosen.price ?? 0);
+                      if (chosen.planType === 'HOURLY') {
+                        setAssignTotalHours(chosen.totalHours || 15);
+                        setAssignEndDate(computeEndDateStr(startDate, chosen.durationInDays || 30));
+                      }
+                    }
+                  }}
+                  required
+                >
+                  <option value="">-- Choose {assignMode === 'HOURLY' ? 'Hourly Package' : 'Plan'} --</option>
+                  {filteredAssignPlans.map(p => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} - {p.sport?.name} {p.planType === 'HOURLY' ? `(${p.totalHours || 0} hrs)` : ''} {p.isFamilyPlan ? `(Family Size: ${p.familySize})` : ''} · ₹{p.price}
+                    </option>
+                  ))}
+                </select>
+                {filteredAssignPlans.length === 0 && (
+                  <p className="text-xs text-amber-400 mt-1.5">
+                    No {assignMode === 'HOURLY' ? 'hourly packages' : 'standard plans'} created yet. Add one under Memberships.
+                  </p>
+                )}
+              </div>
+
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-gray-400 mb-2">Bill Number</label>
+                <input
+                  type="text"
+                  className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm font-mono"
+                  value={assignBillNumber}
+                  onChange={e => setAssignBillNumber(e.target.value)}
+                  placeholder="e.g. BILL-2026-1042"
+                />
+                <p className="text-[11px] text-gray-500 mt-1">Staff billing / receipt reference number for easy lookup.</p>
+              </div>
+
+              {assignMode === 'HOURLY' && (
+                <div className="grid grid-cols-2 gap-4 mb-5 p-3.5 rounded-lg bg-sv-bg border border-amber-500/25">
+                  <div>
+                    <label className="block text-xs font-semibold text-amber-300 mb-1.5">Hours / Check-ins</label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      className="w-full bg-sv-surface border border-sv-border rounded-lg px-3 py-2.5 text-white focus:border-sv-brand focus:outline-none text-sm"
+                      value={assignTotalHours}
+                      onChange={e => setAssignTotalHours(Number(e.target.value))}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-amber-300 mb-1.5">Amount (₹)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      required
+                      className="w-full bg-sv-surface border border-sv-border rounded-lg px-3 py-2.5 text-white focus:border-sv-brand focus:outline-none text-sm"
+                      value={assignAmountPaid}
+                      onChange={e => setAssignAmountPaid(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-gray-400 mb-2">Allowed Days</label>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { id: 1, label: "Mon" }, { id: 2, label: "Tue" }, { id: 3, label: "Wed" },
@@ -808,10 +982,10 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
                           setAssignAllowedDays([...assignAllowedDays, day.id]);
                         }
                       }}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md border border-[#2a2d3e] transition-colors ${
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
                         assignAllowedDays.includes(day.id) 
                           ? 'bg-orange-500/20 border-orange-500/50 text-orange-400' 
-                          : 'bg-sv-bg border-sv-border border-[#2a2d3e] text-gray-500 hover:border-gray-600'
+                          : 'bg-sv-bg border-sv-border text-gray-500 hover:border-gray-600'
                       }`}
                     >
                       {day.label}
@@ -821,15 +995,40 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
                 {assignAllowedDays.length === 0 && <p className="text-red-400 text-xs mt-2">Select at least one day.</p>}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+              <div className={`grid grid-cols-1 ${assignMode === 'HOURLY' ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4 mb-5`}>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Start Date</label>
-                  <input type="date" className="w-full bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm" value={startDate} onChange={e => setStartDate(e.target.value)} required />
+                  <label className="block text-xs font-semibold text-gray-400 mb-2">Start Date</label>
+                  <input
+                    type="date"
+                    className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
+                    value={startDate}
+                    onChange={e => {
+                      const nextStart = e.target.value;
+                      setStartDate(nextStart);
+                      if (assignMode === 'HOURLY' && selectedAssignPlan) {
+                        setAssignEndDate(computeEndDateStr(nextStart, selectedAssignPlan.durationInDays || 30));
+                      }
+                    }}
+                    required
+                  />
                 </div>
+                {assignMode === 'HOURLY' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-400 mb-2">End Date</label>
+                    <input
+                      type="date"
+                      className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
+                      value={assignEndDate}
+                      min={startDate}
+                      onChange={e => setAssignEndDate(e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Start Time</label>
+                  <label className="block text-xs font-semibold text-gray-400 mb-2">Start Time</label>
                   <select 
-                    className="w-full bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
+                    className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
                     value={assignStartTime}
                     onChange={e => setAssignStartTime(e.target.value)}
                   >
@@ -838,9 +1037,9 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">End Time</label>
+                  <label className="block text-xs font-semibold text-gray-400 mb-2">End Time</label>
                   <select 
-                    className="w-full bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
+                    className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm"
                     value={assignEndTime}
                     onChange={e => setAssignEndTime(e.target.value)}
                   >
@@ -954,6 +1153,54 @@ export default function MembersClient({ initialMembers, plans, turfs = [] }: { i
             </div>
             
             <form onSubmit={handleUpdateMembership} className="p-6">
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-gray-400 mb-2">Bill Number</label>
+                <input
+                  type="text"
+                  className="w-full bg-sv-bg border border-sv-border rounded-lg px-4 py-3 text-white focus:border-sv-brand focus:ring-2 focus:ring-sv-brand focus:outline-none text-sm font-mono"
+                  value={editMembershipBillNumber}
+                  onChange={e => setEditMembershipBillNumber(e.target.value)}
+                  placeholder="e.g. BILL-2026-1042"
+                />
+              </div>
+
+              {(editingMembership.membershipType === 'HOURLY' || editingMembership.totalHours != null) && (
+                <div className="grid grid-cols-3 gap-3 mb-5 p-3 rounded-lg bg-sv-bg border border-amber-500/25">
+                  <div>
+                    <label className="block text-xs font-semibold text-amber-300 mb-1.5">Total Hrs</label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      className="w-full bg-sv-surface border border-sv-border rounded-lg px-3 py-2 text-white focus:border-sv-brand focus:outline-none text-sm"
+                      value={editMembershipTotalHours}
+                      onChange={e => setEditMembershipTotalHours(Number(e.target.value))}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-amber-300 mb-1.5">Used Hrs</label>
+                    <input
+                      type="number"
+                      min={0}
+                      required
+                      className="w-full bg-sv-surface border border-sv-border rounded-lg px-3 py-2 text-white focus:border-sv-brand focus:outline-none text-sm"
+                      value={editMembershipUsedHours}
+                      onChange={e => setEditMembershipUsedHours(Number(e.target.value))}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-amber-300 mb-1.5">Amount (₹)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      className="w-full bg-sv-surface border border-sv-border rounded-lg px-3 py-2 text-white focus:border-sv-brand focus:outline-none text-sm"
+                      value={editMembershipAmountPaid}
+                      onChange={e => setEditMembershipAmountPaid(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                 <div>
                   <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Start Date</label>

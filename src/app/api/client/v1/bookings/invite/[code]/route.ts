@@ -34,6 +34,10 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
       return jsonResponse({ error: 'This game has been cancelled.' }, { status: 400 });
     }
 
+    if (booking.sport && booking.sport.allowInvitations === false) {
+      return jsonResponse({ error: 'This sport does not allow player invitations.' }, { status: 400 });
+    }
+
     return jsonResponse({
       success: true,
       booking,

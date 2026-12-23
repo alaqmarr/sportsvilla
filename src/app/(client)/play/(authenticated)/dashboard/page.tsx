@@ -78,6 +78,9 @@ export default async function DashboardPage() {
         visibility: 'OPEN',
         startTime: { gt: now },
         status: 'CONFIRMED',
+        sport: {
+          allowInvitations: true,
+        },
       },
       include: {
         turf: { select: { name: true, location: true } },

@@ -32,9 +32,11 @@ export default async function MembershipsPage() {
   const memberships = profile?.memberships.map((m: any) => ({
     title: m.membershipPlan?.name || 'Membership',
     sport: m.membershipPlan?.sport?.name || 'General',
+    isHourly: m.membershipType === 'HOURLY' || m.totalHours != null,
+    billNumber: m.billNumber || null,
     daysRemaining: m.endDate ? Math.max(0, Math.ceil((new Date(m.endDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24))) : 0,
-    usedSessions: 0, // No usedSessions on MemberMembership
-    totalSessions: m.membershipPlan?.sessionsCount || null,
+    usedSessions: m.usedHours || 0,
+    totalSessions: m.totalHours ?? null,
     expiresAt: m.endDate
   })) || [];
 
@@ -68,8 +70,17 @@ export default async function MembershipsPage() {
                 <div className="relative z-10">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="font-bold text-lg font-outfit">{pass.title}</h3>
-                      <p className="text-sm text-[var(--play-text-muted)]">{pass.sport}</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-bold text-lg font-outfit">{pass.title}</h3>
+                        {pass.isHourly && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 border border-amber-500/30">
+                            Hourly
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-[var(--play-text-muted)]">
+                        {pass.sport}{pass.billNumber ? ` · Bill #${pass.billNumber}` : ''}
+                      </p>
                     </div>
                     <div className="bg-[var(--play-brand-light)] text-[var(--play-brand-dark)] px-3 py-1 rounded-[var(--play-radius-pill)] text-sm font-semibold flex items-center gap-1 border border-[var(--play-brand)]/20">
                       <Clock className="w-4 h-4" />
@@ -78,8 +89,12 @@ export default async function MembershipsPage() {
                   </div>
 
                   <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-[var(--play-text-muted)] font-medium">Sessions Used</span>
-                    <span className="font-semibold">{pass.usedSessions} / {pass.totalSessions || '∞'}</span>
+                    <span className="text-[var(--play-text-muted)] font-medium">
+                      {pass.isHourly ? 'Hours Used' : 'Sessions Used'}
+                    </span>
+                    <span className="font-semibold">
+                      {pass.totalSessions ? `${pass.usedSessions} / ${pass.totalSessions}` : 'Unlimited'}
+                    </span>
                   </div>
                   
                   {pass.totalSessions > 0 && (

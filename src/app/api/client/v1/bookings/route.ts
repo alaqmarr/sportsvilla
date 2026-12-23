@@ -330,9 +330,16 @@ export async function POST(request: Request) {
       }
 
       // Create booking
-      const inviteCode = (visibility === 'OPEN' || visibility === 'INVITE_ONLY')
+      const bookingSport = await tx.sport.findUnique({
+        where: { id: sportId },
+        select: { allowInvitations: true }
+      });
+      const allowsInvitations = bookingSport?.allowInvitations ?? true;
+      const effectiveVisibility = allowsInvitations ? (visibility || "PRIVATE") : "PRIVATE";
+      const inviteCode = allowsInvitations && (effectiveVisibility === 'OPEN' || effectiveVisibility === 'INVITE_ONLY')
         ? `SV-${randomUUID().slice(0, 6).toUpperCase()}`
         : null;
+      const effectiveInviteMaxCount = allowsInvitations && inviteMaxCount ? parseInt(String(inviteMaxCount), 10) : null;
 
       const newBooking = await tx.booking.create({
         data: {
@@ -349,8 +356,8 @@ export async function POST(request: Request) {
           amountDue,
           pointsRedeemed: pointsDeduction,
           discountAmount, // Bug Fix: actually save the discountAmount to the booking!
-          visibility: visibility || "PRIVATE",
-          inviteMaxCount: inviteMaxCount ? parseInt(String(inviteMaxCount), 10) : null,
+          visibility: effectiveVisibility,
+          inviteMaxCount: effectiveInviteMaxCount,
           inviteCode,
           participants: {
             create: {

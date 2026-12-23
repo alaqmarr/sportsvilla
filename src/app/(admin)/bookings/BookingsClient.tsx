@@ -1023,7 +1023,42 @@ export default function BookingsClient({ turfs, facilityHours = { openTime: '06:
               </div>
 
               <div className="mb-6 space-y-4">
-                <h3 className="text-white font-bold text-lg mb-2">Record Payment</h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                  <h3 className="text-white font-bold text-lg">Record Payment</h3>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCashAmount(finalPrice);
+                        setOnlineAmount(0);
+                      }}
+                      className="text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer"
+                    >
+                      Mark Paid (Cash)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOnlineAmount(finalPrice);
+                        setCashAmount(0);
+                      }}
+                      className="text-xs bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer"
+                    >
+                      Mark Paid (Online)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCashAmount(0);
+                        setOnlineAmount(0);
+                      }}
+                      className="text-xs bg-orange-500/10 border border-orange-500/30 text-orange-400 hover:bg-orange-500/20 px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer"
+                    >
+                      Mark as Due
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex gap-4">
                   <div className="flex-1">
                     <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Cash (₹)</label>
@@ -1073,10 +1108,22 @@ export default function BookingsClient({ turfs, facilityHours = { openTime: '06:
                   </div>
                 </div>
                 <div className="flex justify-between items-center pt-2 border-t border-sv-border border-[#2a2d3e]">
-                  <span className="text-sm text-gray-400">Pay at Counter (PAC)</span>
-                  <span className={`text-lg font-bold ${finalPrice - (Number(cashAmount)||0) - (Number(onlineAmount)||0) > 0 ? 'text-orange-400' : 'text-emerald-400'}`}>
-                    ₹{Number(Math.max(0, finalPrice - (Number(cashAmount)||0) - (Number(onlineAmount)||0)).toFixed(2))}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-400">Payment Status:</span>
+                    {(Number(cashAmount) || 0) + (Number(onlineAmount) || 0) >= finalPrice ? (
+                      <span className="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold uppercase">PAID</span>
+                    ) : (Number(cashAmount) || 0) + (Number(onlineAmount) || 0) > 0 ? (
+                      <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded font-bold uppercase">PARTIAL DUE</span>
+                    ) : (
+                      <span className="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded font-bold uppercase">DUE</span>
+                    )}
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xs text-gray-400 block">Amount Due</span>
+                    <span className={`text-lg font-bold ${(Number(cashAmount) || 0) + (Number(onlineAmount) || 0) >= finalPrice ? 'text-emerald-400' : 'text-orange-400'}`}>
+                      ₹{Number(Math.max(0, finalPrice - (Number(cashAmount)||0) - (Number(onlineAmount)||0)).toFixed(2))}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -1097,12 +1144,11 @@ export default function BookingsClient({ turfs, facilityHours = { openTime: '06:
               )}
 
               <div className="flex flex-col gap-3">
-                
                   <div className="flex gap-3">
                     <button 
                       onClick={handleDirectRazorpayCheckout}
                       disabled={isProcessing || !!generatedRzpLink || finalPrice - (Number(cashAmount) || 0) - (Number(onlineAmount) || 0) <= 0}
-                      className="flex-[2] bg-emerald-600 hover:bg-emerald-700 hover:bg-blue-500 text-white rounded-lg py-4 font-bold transition-colors disabled:opacity-50"
+                      className="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-4 font-bold transition-colors disabled:opacity-50"
                     >
                       Razorpay
                     </button>
@@ -1133,7 +1179,7 @@ export default function BookingsClient({ turfs, facilityHours = { openTime: '06:
                       setOnlineAmount(0);
                       loadBookings();
                     }}
-                    className="w-full bg-blue-500 hover:bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-4 font-bold text-lg transition-colors border-none cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-lg py-4 font-bold text-lg transition-colors border-none cursor-pointer flex items-center justify-center gap-2"
                   >
                     Done
                   </button>
@@ -1143,7 +1189,13 @@ export default function BookingsClient({ turfs, facilityHours = { openTime: '06:
                     disabled={isProcessing}
                     className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg py-4 font-bold text-lg transition-colors border-none cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                   >
-                    {isProcessing ? "Confirming..." : <><FiCheck /> Confirm Unpaid / Cash Booking</>}
+                    {isProcessing ? (
+                      "Confirming..."
+                    ) : (Number(cashAmount) || 0) + (Number(onlineAmount) || 0) >= finalPrice ? (
+                      <><FiCheck /> Confirm Paid Booking (₹{Number(finalPrice.toFixed(2))})</>
+                    ) : (
+                      <><FiClock /> Confirm Due Booking (₹{Number(Math.max(0, finalPrice - (Number(cashAmount)||0) - (Number(onlineAmount)||0)).toFixed(2))} Due)</>
+                    )}
                   </button>
                 )}
               </div>

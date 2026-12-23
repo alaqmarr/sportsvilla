@@ -4,6 +4,8 @@ import { getISTStartOfMonth } from "@/core/utils/dateUtils";
 export interface CreatePlanInput {
   name: string;
   sportId: string;
+  planType?: "STANDARD" | "HOURLY";
+  totalHours?: number | null;
   durationInDays: number;
   price: number;
   slotsPerDay: number;
@@ -16,6 +18,8 @@ export interface CreatePlanInput {
 export interface UpdatePlanInput {
   name: string;
   sportId: string;
+  planType?: "STANDARD" | "HOURLY";
+  totalHours?: number | null;
   durationInDays: number;
   price: number;
   slotsPerDay: number;
@@ -26,13 +30,22 @@ export interface UpdatePlanInput {
 }
 
 export async function createPlanCore(data: CreatePlanInput) {
+  const planType = data.planType === "HOURLY" ? "HOURLY" : "STANDARD";
+  const totalHours = planType === "HOURLY" ? Math.max(1, Number(data.totalHours || 1)) : null;
+  const slotsPerDay =
+    planType === "HOURLY"
+      ? Math.max(1, Number(data.slotsPerDay || totalHours || 1))
+      : Math.max(1, Number(data.slotsPerDay || 1));
+
   return await prisma.membershipPlan.create({
     data: {
       name: data.name,
       sport: { connect: { id: data.sportId } },
+      planType,
+      totalHours,
       durationInDays: data.durationInDays,
       price: data.price,
-      slotsPerDay: data.slotsPerDay,
+      slotsPerDay,
       isFamilyPlan: data.isFamilyPlan,
       familySize: data.familySize,
       rewardPointsOnPurchase: data.rewardPointsOnPurchase,
@@ -45,14 +58,23 @@ export async function createPlanCore(data: CreatePlanInput) {
 }
 
 export async function updatePlanCore(id: string, data: UpdatePlanInput) {
+  const planType = data.planType === "HOURLY" ? "HOURLY" : "STANDARD";
+  const totalHours = planType === "HOURLY" ? Math.max(1, Number(data.totalHours || 1)) : null;
+  const slotsPerDay =
+    planType === "HOURLY"
+      ? Math.max(1, Number(data.slotsPerDay || totalHours || 1))
+      : Math.max(1, Number(data.slotsPerDay || 1));
+
   return await prisma.membershipPlan.update({
     where: { id },
     data: {
       name: data.name,
       sport: { connect: { id: data.sportId } },
+      planType,
+      totalHours,
       durationInDays: data.durationInDays,
       price: data.price,
-      slotsPerDay: data.slotsPerDay,
+      slotsPerDay,
       isFamilyPlan: data.isFamilyPlan,
       familySize: data.familySize,
       rewardPointsOnPurchase: data.rewardPointsOnPurchase,
@@ -82,6 +104,9 @@ export async function fetchPlanDetailCore(planId: string) {
                 },
               },
             },
+          },
+          _count: {
+            select: { attendances: true },
           },
         },
         orderBy: {

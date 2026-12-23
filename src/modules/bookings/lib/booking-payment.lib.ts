@@ -19,20 +19,58 @@ export async function updateBookingPaymentCore(
   });
   if (!booking) throw new Error("Booking not found");
 
-  let newAmountDue = booking.amountDue;
+  const netPrice = calculateNetPrice(
+    booking.price,
+    booking.discountAmount,
+    booking.pointsRedeemed,
+  );
+  const totalPaid = booking.payments.reduce(
+    (sum: number, p: any) => sum + p.amount,
+    0,
+  );
+
+  let newAmountDue = 0;
   if (paymentStatus === "PAID") {
     newAmountDue = 0;
+    const balance = Math.max(0, netPrice - totalPaid);
+    if (balance > 0) {
+      await tx.payment.create({
+        data: {
+          bookingId: id,
+          amount: balance,
+          method: "CASH",
+        },
+      });
+      await tx.transaction.create({
+        data: {
+          bookingId: id,
+          memberId: booking.memberId,
+          gateway: "MANUAL",
+          amount: balance,
+          status: "SUCCESS",
+          metadata: JSON.stringify({
+            method: "CASH",
+            note: "Marked as Paid by Admin",
+          }),
+        },
+      });
+    }
   } else if (paymentStatus === "UNPAID") {
-    const totalPaid = booking.payments.reduce(
+    await tx.payment.deleteMany({
+      where: { bookingId: id, method: "CASH" },
+    });
+    await tx.transaction.deleteMany({
+      where: { bookingId: id, gateway: "MANUAL" },
+    });
+
+    const remainingPayments = await tx.payment.findMany({
+      where: { bookingId: id },
+    });
+    const remainingPaid = remainingPayments.reduce(
       (sum: number, p: any) => sum + p.amount,
       0,
     );
-    const netPrice = calculateNetPrice(
-      booking.price,
-      booking.discountAmount,
-      booking.pointsRedeemed,
-    );
-    newAmountDue = Math.max(0, netPrice - totalPaid);
+    newAmountDue = Math.max(0, netPrice - remainingPaid);
   }
 
   const updated = await tx.booking.update({
@@ -45,7 +83,7 @@ export async function updateBookingPaymentCore(
       action: "UPDATE_PAYMENT",
       entity: "Booking",
       entityId: id,
-      details: JSON.stringify({ paymentStatus }),
+      details: JSON.stringify({ paymentStatus, amountDue: newAmountDue }),
       adminId: adminInfo?.adminId,
       adminName: adminInfo?.adminName || "System",
     },

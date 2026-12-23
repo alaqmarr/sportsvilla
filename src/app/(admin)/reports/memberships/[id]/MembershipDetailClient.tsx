@@ -97,7 +97,14 @@ export default function MembershipDetailClient({ id }: { id: string }) {
   const attended = data.member.attendances.length;
   const missed = Math.max(0, expectedDays - attended);
 
-  const isActive = data.status === "ACTIVE" && mEnd >= today;
+  const isHourly = data.membershipType === "HOURLY" || data.totalHours != null;
+  const totalHours = data.totalHours ?? 0;
+  const usedHours = data.usedHours || 0;
+  const remainingHours = Math.max(0, totalHours - usedHours);
+  const isActive =
+    data.status === "ACTIVE" &&
+    mEnd >= today &&
+    (!isHourly || remainingHours > 0);
 
   const prevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
   const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
@@ -121,17 +128,16 @@ export default function MembershipDetailClient({ id }: { id: string }) {
     <div className="space-y-6 pb-20 font-sans">
       <PageHeader
         title={data.member.name}
-        subtitle={`Membership Lifecycle: ${data.membershipPlan.name} (${data.membershipPlan.sport.name})`}
-        breadcrumbs={[
-          { label: "Dashboard", href: "/" },
-          { label: "Reports", href: "/reports/revenue" },
-          { label: "Memberships", href: "/reports/memberships" },
-          { label: data.member.name },
-        ]}
+        subtitle={`Membership Lifecycle: ${data.membershipPlan.name} (${data.membershipPlan.sport.name})${data.billNumber ? ` · Bill #${data.billNumber}` : ""}`}
         statusBadge={
-          <Badge variant={isActive ? "success" : "error"} size="md" dot>
-            {isActive ? "Active Plan" : "Expired Plan"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {isHourly && (
+              <Badge variant="warning" size="md">Hourly Package</Badge>
+            )}
+            <Badge variant={isActive ? "success" : "error"} size="md" dot>
+              {isHourly && remainingHours <= 0 ? "Hours Exhausted" : isActive ? "Active Plan" : "Expired Plan"}
+            </Badge>
+          </div>
         }
         actions={
           <Button
@@ -149,32 +155,48 @@ export default function MembershipDetailClient({ id }: { id: string }) {
         <Stat
           label="Plan & Sport"
           value={data.membershipPlan.name}
-          subtext={data.membershipPlan.sport.name}
+          subtext={data.billNumber ? `Bill #${data.billNumber}` : data.membershipPlan.sport.name}
           icon={<FiLayers />}
           variant="info"
         />
         <Stat
-          label="Duration"
-          value={`${data.membershipPlan.durationInDays} Days`}
-          subtext={`${formatIST(new Date(data.startDate), "MMM d")} - ${formatIST(
-            new Date(data.endDate),
-            "MMM d, yyyy"
-          )}`}
+          label="Validity Period"
+          value={`${formatIST(new Date(data.startDate), "MMM d")} - ${formatIST(new Date(data.endDate), "MMM d")}`}
+          subtext={data.amountPaid != null ? `Amount: ₹${Number(data.amountPaid).toLocaleString()}` : `${data.membershipPlan.durationInDays} days`}
           icon={<FiCalendar />}
           variant="default"
         />
-        <Stat
-          label="Days Attended"
-          value={attended}
-          icon={<FiCheck />}
-          variant="success"
-        />
-        <Stat
-          label="Days Missed"
-          value={missed}
-          icon={<FiX />}
-          variant="warning"
-        />
+        {isHourly ? (
+          <>
+            <Stat
+              label="Hours Used"
+              value={`${usedHours} / ${totalHours}`}
+              icon={<FiCheck />}
+              variant="info"
+            />
+            <Stat
+              label="Hours Remaining"
+              value={remainingHours}
+              icon={<FiClock />}
+              variant={remainingHours <= 0 ? "warning" : "success"}
+            />
+          </>
+        ) : (
+          <>
+            <Stat
+              label="Days Attended"
+              value={attended}
+              icon={<FiCheck />}
+              variant="success"
+            />
+            <Stat
+              label="Days Missed"
+              value={missed}
+              icon={<FiX />}
+              variant="warning"
+            />
+          </>
+        )}
       </div>
 
       <Card variant="default">

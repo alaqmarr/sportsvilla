@@ -6,7 +6,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { s3Client } from "@/core/storage/s3";
 
 const bucketName = process.env.R2_BUCKET_NAME || "";
-const publicUrlBase = process.env.R2_PUBLIC_URL || "";
+const publicUrlBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
 
 export async function POST(req: NextRequest) {
   try {

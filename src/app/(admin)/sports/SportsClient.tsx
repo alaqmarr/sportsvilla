@@ -44,6 +44,7 @@ export default function SportsClient({
   const [openTime, setOpenTime] = useState("06:00");
   const [closeTime, setCloseTime] = useState("23:00");
   const [slotDurationMinutes, setSlotDurationMinutes] = useState<number>(60);
+  const [allowInvitations, setAllowInvitations] = useState<boolean>(true);
   const [turfStates, setTurfStates] = useState<TurfState[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -56,6 +57,7 @@ export default function SportsClient({
     setOpenTime("06:00"); 
     setCloseTime("23:00"); 
     setSlotDurationMinutes(60);
+    setAllowInvitations(true);
     setStep(1);
     
     setTurfStates(allTurfs.map(t => ({
@@ -80,6 +82,7 @@ export default function SportsClient({
     setOpenTime(sport.openTime || "06:00"); 
     setCloseTime(sport.closeTime || "23:00"); 
     setSlotDurationMinutes(sport.slotDurationMinutes || 60);
+    setAllowInvitations(sport.allowInvitations ?? true);
     setStep(1);
     
     setTurfStates(allTurfs.map(t => ({
@@ -131,7 +134,8 @@ export default function SportsClient({
         iconPath: iconPath || undefined, 
         openTime, 
         closeTime, 
-        slotDurationMinutes: Number(slotDurationMinutes) 
+        slotDurationMinutes: Number(slotDurationMinutes),
+        allowInvitations,
       };
 
       if (editingId) {
@@ -205,13 +209,16 @@ export default function SportsClient({
               
               <div>
                 <h3 className="text-lg font-bold text-sv-text mt-4">{sport.name}</h3>
-                {sport.rewardPointsPerCheckin > 0 && (
-                  <div className="mt-2">
+                <div className="mt-2 flex flex-wrap gap-1.5 items-center">
+                  {sport.rewardPointsPerCheckin > 0 && (
                     <Badge variant="brand" size="sm">
                       {sport.rewardPointsPerCheckin} Pts / Check-in
                     </Badge>
-                  </div>
-                )}
+                  )}
+                  <Badge variant={sport.allowInvitations !== false ? "success" : "neutral"} size="sm">
+                    {sport.allowInvitations !== false ? "Invitations Allowed" : "Solo Sport"}
+                  </Badge>
+                </div>
                 <p className="text-sm text-sv-text-muted mt-2 line-clamp-2">
                   {sport.description || "No description provided for this sport."}
                 </p>
@@ -337,6 +344,24 @@ export default function SportsClient({
                   onChange={e => setRewardPointsPerCheckin(Number(e.target.value))}
                   placeholder="0"
                 />
+              </div>
+              <div className="mb-5 p-4 rounded-sv-sm bg-sv-bg border border-sv-border">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <div>
+                    <span className="block text-xs uppercase tracking-wider font-semibold text-sv-text">
+                      Allow Player Invitations & Open Games
+                    </span>
+                    <p className="text-xs text-sv-text-muted mt-1 max-w-sm">
+                      Enable for multi-player or squad sports (Badminton, Football). Disable for solo entry sports (Swimming, Gym).
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={allowInvitations}
+                    onChange={e => setAllowInvitations(e.target.checked)}
+                    className="w-5 h-5 accent-sv-brand cursor-pointer rounded ml-3"
+                  />
+                </label>
               </div>
             </div>
 

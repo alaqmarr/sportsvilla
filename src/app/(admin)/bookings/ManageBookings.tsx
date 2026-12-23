@@ -104,13 +104,47 @@ export default function ManageBookings() {
     window.URL.revokeObjectURL(url);
   };
 
-  async function handleTogglePayment(id: string, currentStatus: string) {
-    if (currentStatus === "PAID") {
-      showAlert("Notice", "A fully paid booking cannot be marked as unpaid.", "error");
-      return;
-    }
+  async function handleTogglePayment(id: string) {
     const b = bookings.find(b => b.id === id);
     if (b) openPayModal(b);
+  }
+
+  async function handleMarkAsPaid(id: string) {
+    setIsProcessing(true);
+    try {
+      await updateBookingPayment(id, "PAID");
+      showAlert("Payment Updated", "Booking marked as PAID successfully.", "success");
+      closePayModal();
+      loadBookings();
+    } catch (e: any) {
+      showAlert("Error", e.message || "Failed to mark booking as paid.", "error");
+    } finally {
+      setIsProcessing(false);
+    }
+  }
+
+  async function handleMarkAsDue(id: string) {
+    showConfirm(
+      "Mark as Due",
+      "Are you sure you want to mark this booking as DUE (Unpaid)?",
+      async () => {
+        setIsProcessing(true);
+        try {
+          await updateBookingPayment(id, "UNPAID");
+          showAlert("Payment Updated", "Booking marked as DUE successfully.", "success");
+          closePayModal();
+          loadBookings();
+        } catch (e: any) {
+          showAlert("Error", e.message || "Failed to mark booking as due.", "error");
+        } finally {
+          setIsProcessing(false);
+        }
+      },
+      undefined,
+      "Mark as Due",
+      "Keep Current",
+      "warning"
+    );
   }
 
   async function openExtensionModal(id: string) {
@@ -475,14 +509,15 @@ export default function ManageBookings() {
                           </td>
                           <td className="px-6 py-4">
                             <button 
-                              onClick={() => b.paymentStatus !== 'PAID' && handleTogglePayment(b.id, b.paymentStatus)}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-colors border border-[#2a2d3e] ${
-                                b.paymentStatus === 'PAID' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 cursor-default' :
-                                b.paymentStatus === 'PARTIAL' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/20 cursor-pointer' :
-                                'bg-orange-500/10 text-orange-400 border-orange-500/20 hover:bg-orange-500/20 cursor-pointer'
+                              onClick={() => handleTogglePayment(b.id)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all border border-[#2a2d3e] cursor-pointer hover:scale-[1.02] ${
+                                b.paymentStatus === 'PAID' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20' :
+                                b.paymentStatus === 'PARTIAL' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/20' :
+                                'bg-orange-500/10 text-orange-400 border-orange-500/20 hover:bg-orange-500/20'
                               }`}
+                              title="Click to view details or change status (Paid / Due)"
                             >
-                              {b.paymentStatus} (₹{Number((b.payments?.reduce((s:number,p:any)=>s+p.amount,0) || 0).toFixed(2))} / ₹{Number((b.price - (b.discountAmount || 0)).toFixed(2))})
+                              {b.paymentStatus === 'UNPAID' ? 'DUE' : b.paymentStatus} (₹{Number((b.payments?.reduce((s:number,p:any)=>s+p.amount,0) || 0).toFixed(2))} / ₹{Number((b.price - (b.discountAmount || 0)).toFixed(2))})
                             </button>
                             {b.discountAmount > 0 && (
                               <div className="text-[10px] text-orange-400 mt-1 font-medium">
@@ -494,15 +529,15 @@ export default function ManageBookings() {
                             <div className="flex items-center justify-end gap-2">
                               {b.status !== 'CANCELLED' && (
                                 <>
-                                  {(b.paymentStatus === 'UNPAID' || b.paymentStatus === 'PARTIAL') && (
-                                    <button 
-                                      onClick={() => openPayModal(b)}
-                                      className="p-2 bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] text-emerald-400 hover:border-emerald-500/50 rounded-lg transition-colors"
-                                      title="Receive Payment"
-                                    >
-                                      <FiCreditCard size={16} />
-                                    </button>
-                                  )}
+                                  <button 
+                                    onClick={() => openPayModal(b)}
+                                    className={`p-2 bg-sv-bg border border-[#2a2d3e] border-sv-border rounded-lg transition-colors ${
+                                      b.paymentStatus === 'PAID' ? 'text-emerald-400 hover:border-emerald-500/50' : 'text-orange-400 hover:border-orange-500/50'
+                                    }`}
+                                    title={b.paymentStatus === 'PAID' ? "Manage Payment (Mark as Due)" : "Record Payment (Mark as Paid)"}
+                                  >
+                                    <FiCreditCard size={16} />
+                                  </button>
                                   <button 
                                     onClick={() => window.open(`/print/ticket/${b.id}`, '_blank')}
                                     className="p-2 bg-sv-bg border border-[#2a2d3e] border-sv-border border-[#2a2d3e] text-purple-400 hover:border-purple-500/50 rounded-lg transition-colors"
@@ -595,6 +630,48 @@ export default function ManageBookings() {
                   <div className="flex justify-between items-center pt-2 border-t border-sv-border border-[#2a2d3e]">
                     <span className="text-orange-400 font-bold">Remaining Balance</span>
                     <span className="text-orange-400 font-bold text-xl">₹{Number(balance.toFixed(2))}</span>
+                  </div>
+                </div>
+
+                {/* Payment Status Action Bar */}
+                <div className="bg-sv-surface p-3.5 rounded-xl border border-sv-border mb-5">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Payment Status</span>
+                    <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded ${
+                      payModal.booking.paymentStatus === 'PAID' ? 'bg-emerald-500/20 text-emerald-400' :
+                      payModal.booking.paymentStatus === 'PARTIAL' ? 'bg-blue-500/20 text-blue-400' :
+                      'bg-orange-500/20 text-orange-400'
+                    }`}>
+                      {payModal.booking.paymentStatus === 'UNPAID' ? 'DUE (UNPAID)' : payModal.booking.paymentStatus}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={isProcessing}
+                      onClick={() => handleMarkAsPaid(payModal.booking.id)}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                        payModal.booking.paymentStatus === "PAID"
+                          ? "bg-emerald-600 text-white shadow ring-2 ring-emerald-400/40"
+                          : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20"
+                      }`}
+                    >
+                      <FiCheckCircle size={14} />
+                      {payModal.booking.paymentStatus === "PAID" ? "Marked as Paid" : "Mark as Paid"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isProcessing}
+                      onClick={() => handleMarkAsDue(payModal.booking.id)}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                        payModal.booking.paymentStatus === "UNPAID"
+                          ? "bg-orange-600 text-white shadow ring-2 ring-orange-400/40"
+                          : "bg-orange-500/10 text-orange-400 border border-orange-500/30 hover:bg-orange-500/20"
+                      }`}
+                    >
+                      <FiClock size={14} />
+                      {payModal.booking.paymentStatus === "UNPAID" ? "Marked as Due" : "Mark as Due"}
+                    </button>
                   </div>
                 </div>
 
@@ -703,6 +780,30 @@ export default function ManageBookings() {
                 ) : (
                   <>
                     <div className="space-y-4 mb-6">
+                      {balance > 0 && (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCashAmount(balance);
+                              setOnlineAmount(0);
+                            }}
+                            className="text-[11px] text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded border border-emerald-500/30 font-medium transition-colors cursor-pointer"
+                          >
+                            Fill Cash (₹{balance.toFixed(2)})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOnlineAmount(balance);
+                              setCashAmount(0);
+                            }}
+                            className="text-[11px] text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 px-2.5 py-1 rounded border border-blue-500/30 font-medium transition-colors cursor-pointer"
+                          >
+                            Fill Online (₹{balance.toFixed(2)})
+                          </button>
+                        </div>
+                      )}
                       <div className="flex gap-4">
                         <div className="flex-1">
                           <label className="block text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2">Cash (₹)</label>

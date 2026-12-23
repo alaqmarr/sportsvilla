@@ -147,6 +147,33 @@ export default function ManageGamePage() {
   if (isLoading) return <div className="p-4 text-center text-[var(--play-text-muted)] pt-20">Loading game details...</div>;
   if (!booking) return <div className="p-4 text-center text-[var(--play-error)] pt-20">Booking not found</div>;
 
+  if (booking.sport?.allowInvitations === false) {
+    return (
+      <div className="min-h-screen bg-[var(--play-bg)] text-[var(--play-text)] pb-24">
+        <header className="sticky top-0 z-10 bg-[var(--play-surface)] border-b border-[var(--play-border)] px-4 py-3 flex items-center gap-3">
+          <Link href={`/play/bookings/${id}`} className="text-[var(--play-text)] hover:text-[var(--play-text-muted)]">
+            <ChevronLeft className="w-6 h-6" />
+          </Link>
+          <h1 className="text-lg font-semibold font-outfit">Manage Game</h1>
+        </header>
+        <main className="px-4 py-12 max-w-lg mx-auto text-center">
+          <div className="bg-[var(--play-surface)] p-8 rounded-[var(--play-radius-lg)] border border-[var(--play-border)] shadow-sm">
+            <h2 className="text-xl font-bold font-outfit mb-2 text-[var(--play-text)]">Solo Activity</h2>
+            <p className="text-sm text-[var(--play-text-muted)] mb-6">
+              {booking.sport?.name || 'This activity'} is configured as a solo sport. Player invitations, open matchmaking, and squad management are not available for this activity.
+            </p>
+            <Link
+              href={`/play/bookings/${id}`}
+              className="inline-block px-6 py-3 bg-[var(--play-brand)] text-white font-bold rounded-[var(--play-radius-md)] hover:brightness-110 transition-all text-sm"
+            >
+              Back to Booking Details
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   const squad: Array<{ id: string; name: string; isHost: boolean }> = (booking.participants && booking.participants.length > 0)
     ? booking.participants.map((p: any) => ({
         id: p.member?.id || p.memberId || p.id,

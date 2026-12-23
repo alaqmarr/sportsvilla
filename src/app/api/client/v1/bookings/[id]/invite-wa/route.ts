@@ -43,6 +43,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return jsonResponse({ success: false, error: "Cannot invite players to a cancelled booking" }, { status: 400 });
     }
 
+    if (booking.sport && booking.sport.allowInvitations === false) {
+      return jsonResponse({ success: false, error: "Invitations are not permitted for this sport." }, { status: 400 });
+    }
+
     // Generate invite code if not already set
     let inviteCode = booking.inviteCode;
     if (!inviteCode) {

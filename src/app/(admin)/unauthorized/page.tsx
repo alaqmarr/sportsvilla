@@ -10,7 +10,7 @@ export default function UnauthorizedPage() {
         If you believe this is an error, please contact a Super Admin.
       </p>
       <Link 
-        href="/admin" 
+        href="/" 
         className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors"
       >
         Return to Dashboard

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { FilterChips } from '@/components/play/FilterChips'
 import { GameCard } from '@/components/play/GameCard'
 import { Modal } from '@/components/play/Modal'
-import { ReviewPanel } from '@/components/play/ReviewPanel'
 import { ProcessingDialog, ProcessStatus } from '@/components/play/ProcessingDialog'
 import { Search, MapPin, Users, Calendar, Clock, X } from 'lucide-react'
 
@@ -15,7 +14,6 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
   const [inviteCode, setInviteCode] = useState('')
   const [selectedSport, setSelectedSport] = useState<string | null>(null)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
-  const [isReviewing, setIsReviewing] = useState(false)
   const [processStatus, setProcessStatus] = useState<ProcessStatus>('idle')
   const [processMessage, setProcessMessage] = useState('')
 
@@ -28,7 +26,7 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
     }
   }
 
-  const handleConfirmJoin = async (couponCode: string, walletDeduction: number, pointsDeduction: number, walletOtp?: string) => {
+  const handleConfirmJoin = async () => {
     if (!selectedGameId) return
     setProcessStatus('processing')
     try {
@@ -37,15 +35,9 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          walletAmountToUse: walletDeduction,
-          walletOtp: walletOtp || undefined,
-          pointsAmountToUse: pointsDeduction,
-          couponCode: couponCode || undefined
-        })
+        body: JSON.stringify({})
       })
       if (res.ok) {
-        setIsReviewing(false)
         setSelectedGameId(null)
         setProcessStatus('success')
         setTimeout(() => {
@@ -178,7 +170,7 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
       </Modal>
 
       {/* Game Details Modal */}
-      {selectedGame && !isReviewing && (
+      {selectedGame && (
         <Modal isOpen={!!selectedGameId} onClose={() => setSelectedGameId(null)} size="md" noPadding>
           <div className="flex flex-col bg-[var(--play-surface)]">
             <div className="relative h-40 bg-gradient-to-br from-[var(--play-brand)] to-emerald-700">
@@ -244,7 +236,7 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
               </div>
 
               <button 
-                onClick={() => setIsReviewing(true)}
+                onClick={handleConfirmJoin}
                 disabled={processStatus === 'processing' || (selectedGame.participants?.length || 1) >= ((selectedGame.turf?.capacityPerSlot || 1) * 2)}
                 className="w-full bg-[var(--play-brand)] text-white font-bold py-4 rounded-[var(--play-radius-md)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -253,24 +245,6 @@ export function JoinGameClient({ initialOpenGames, sportOptions, member }: { ini
             </div>
           </div>
         </Modal>
-      )}
-
-      {/* Review & Pay Modal */}
-      {selectedGame && isReviewing && (
-        <div className="fixed inset-0 z-50 bg-[var(--play-bg)] overflow-hidden flex flex-col">
-          <ReviewPanel
-            selectedSlots={[new Date(selectedGame.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })]}
-            timeDisplayOverride={`${new Date(selectedGame.startTime).toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} - ${new Date(selectedGame.endTime).toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}`}
-            selectedTurf={selectedGame.turf?.name || 'Unknown Turf'}
-            price={selectedGame.price / ((selectedGame.turf?.capacityPerSlot || 1) * 2)} // Price per slot
-            walletBalance={(member?.walletBalance || 0) / 100}
-            pointsBalance={member?.loyaltyPoints || 0}
-            onApplyCoupon={(c) => {}}
-            onRedeemPoints={() => {}}
-            onConfirm={handleConfirmJoin}
-            onClose={() => setIsReviewing(false)}
-          />
-        </div>
       )}
 
       {/* Processing Dialog */}

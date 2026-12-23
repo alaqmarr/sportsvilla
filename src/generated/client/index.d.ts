@@ -4922,6 +4922,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type MemberMembershipCountOutputType
+   */
+
+  export type MemberMembershipCountOutputType = {
+    attendances: number
+  }
+
+  export type MemberMembershipCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    attendances?: boolean | MemberMembershipCountOutputTypeCountAttendancesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * MemberMembershipCountOutputType without action
+   */
+  export type MemberMembershipCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MemberMembershipCountOutputType
+     */
+    select?: MemberMembershipCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * MemberMembershipCountOutputType without action
+   */
+  export type MemberMembershipCountOutputTypeCountAttendancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceWhereInput
+  }
+
+
+  /**
    * Count Type BookingCountOutputType
    */
 
@@ -12262,6 +12293,7 @@ export namespace Prisma {
     openTime: string | null
     closeTime: string | null
     slotDurationMinutes: number | null
+    allowInvitations: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12275,6 +12307,7 @@ export namespace Prisma {
     openTime: string | null
     closeTime: string | null
     slotDurationMinutes: number | null
+    allowInvitations: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12288,6 +12321,7 @@ export namespace Prisma {
     openTime: number
     closeTime: number
     slotDurationMinutes: number
+    allowInvitations: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -12313,6 +12347,7 @@ export namespace Prisma {
     openTime?: true
     closeTime?: true
     slotDurationMinutes?: true
+    allowInvitations?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12326,6 +12361,7 @@ export namespace Prisma {
     openTime?: true
     closeTime?: true
     slotDurationMinutes?: true
+    allowInvitations?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12339,6 +12375,7 @@ export namespace Prisma {
     openTime?: true
     closeTime?: true
     slotDurationMinutes?: true
+    allowInvitations?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -12439,6 +12476,7 @@ export namespace Prisma {
     openTime: string | null
     closeTime: string | null
     slotDurationMinutes: number
+    allowInvitations: boolean
     createdAt: Date
     updatedAt: Date
     _count: SportCountAggregateOutputType | null
@@ -12471,6 +12509,7 @@ export namespace Prisma {
     openTime?: boolean
     closeTime?: boolean
     slotDurationMinutes?: boolean
+    allowInvitations?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     turfs?: boolean | Sport$turfsArgs<ExtArgs>
@@ -12492,6 +12531,7 @@ export namespace Prisma {
     openTime?: boolean
     closeTime?: boolean
     slotDurationMinutes?: boolean
+    allowInvitations?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["sport"]>
@@ -12505,6 +12545,7 @@ export namespace Prisma {
     openTime?: boolean
     closeTime?: boolean
     slotDurationMinutes?: boolean
+    allowInvitations?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["sport"]>
@@ -12518,11 +12559,12 @@ export namespace Prisma {
     openTime?: boolean
     closeTime?: boolean
     slotDurationMinutes?: boolean
+    allowInvitations?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "iconPath" | "rewardPointsPerCheckin" | "openTime" | "closeTime" | "slotDurationMinutes" | "createdAt" | "updatedAt", ExtArgs["result"]["sport"]>
+  export type SportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "iconPath" | "rewardPointsPerCheckin" | "openTime" | "closeTime" | "slotDurationMinutes" | "allowInvitations" | "createdAt" | "updatedAt", ExtArgs["result"]["sport"]>
   export type SportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     turfs?: boolean | Sport$turfsArgs<ExtArgs>
     membershipPlans?: boolean | Sport$membershipPlansArgs<ExtArgs>
@@ -12556,6 +12598,7 @@ export namespace Prisma {
       openTime: string | null
       closeTime: string | null
       slotDurationMinutes: number
+      allowInvitations: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["sport"]>
@@ -12996,6 +13039,7 @@ export namespace Prisma {
     readonly openTime: FieldRef<"Sport", 'String'>
     readonly closeTime: FieldRef<"Sport", 'String'>
     readonly slotDurationMinutes: FieldRef<"Sport", 'Int'>
+    readonly allowInvitations: FieldRef<"Sport", 'Boolean'>
     readonly createdAt: FieldRef<"Sport", 'DateTime'>
     readonly updatedAt: FieldRef<"Sport", 'DateTime'>
   }
@@ -15949,6 +15993,7 @@ export namespace Prisma {
   }
 
   export type MembershipPlanAvgAggregateOutputType = {
+    totalHours: number | null
     durationInDays: number | null
     price: number | null
     slotsPerDay: number | null
@@ -15958,6 +16003,7 @@ export namespace Prisma {
   }
 
   export type MembershipPlanSumAggregateOutputType = {
+    totalHours: number | null
     durationInDays: number | null
     price: number | null
     slotsPerDay: number | null
@@ -15970,6 +16016,8 @@ export namespace Prisma {
     id: string | null
     name: string | null
     sportId: string | null
+    planType: string | null
+    totalHours: number | null
     durationInDays: number | null
     price: number | null
     slotsPerDay: number | null
@@ -15985,6 +16033,8 @@ export namespace Prisma {
     id: string | null
     name: string | null
     sportId: string | null
+    planType: string | null
+    totalHours: number | null
     durationInDays: number | null
     price: number | null
     slotsPerDay: number | null
@@ -16000,6 +16050,8 @@ export namespace Prisma {
     id: number
     name: number
     sportId: number
+    planType: number
+    totalHours: number
     durationInDays: number
     price: number
     slotsPerDay: number
@@ -16014,6 +16066,7 @@ export namespace Prisma {
 
 
   export type MembershipPlanAvgAggregateInputType = {
+    totalHours?: true
     durationInDays?: true
     price?: true
     slotsPerDay?: true
@@ -16023,6 +16076,7 @@ export namespace Prisma {
   }
 
   export type MembershipPlanSumAggregateInputType = {
+    totalHours?: true
     durationInDays?: true
     price?: true
     slotsPerDay?: true
@@ -16035,6 +16089,8 @@ export namespace Prisma {
     id?: true
     name?: true
     sportId?: true
+    planType?: true
+    totalHours?: true
     durationInDays?: true
     price?: true
     slotsPerDay?: true
@@ -16050,6 +16106,8 @@ export namespace Prisma {
     id?: true
     name?: true
     sportId?: true
+    planType?: true
+    totalHours?: true
     durationInDays?: true
     price?: true
     slotsPerDay?: true
@@ -16065,6 +16123,8 @@ export namespace Prisma {
     id?: true
     name?: true
     sportId?: true
+    planType?: true
+    totalHours?: true
     durationInDays?: true
     price?: true
     slotsPerDay?: true
@@ -16167,6 +16227,8 @@ export namespace Prisma {
     id: string
     name: string
     sportId: string
+    planType: string
+    totalHours: number | null
     durationInDays: number
     price: number
     slotsPerDay: number
@@ -16201,6 +16263,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     sportId?: boolean
+    planType?: boolean
+    totalHours?: boolean
     durationInDays?: boolean
     price?: boolean
     slotsPerDay?: boolean
@@ -16220,6 +16284,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     sportId?: boolean
+    planType?: boolean
+    totalHours?: boolean
     durationInDays?: boolean
     price?: boolean
     slotsPerDay?: boolean
@@ -16236,6 +16302,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     sportId?: boolean
+    planType?: boolean
+    totalHours?: boolean
     durationInDays?: boolean
     price?: boolean
     slotsPerDay?: boolean
@@ -16252,6 +16320,8 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     sportId?: boolean
+    planType?: boolean
+    totalHours?: boolean
     durationInDays?: boolean
     price?: boolean
     slotsPerDay?: boolean
@@ -16263,7 +16333,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type MembershipPlanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "sportId" | "durationInDays" | "price" | "slotsPerDay" | "isFamilyPlan" | "familySize" | "rewardPointsOnPurchase" | "rewardPointsPerCheckin" | "createdAt" | "updatedAt", ExtArgs["result"]["membershipPlan"]>
+  export type MembershipPlanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "sportId" | "planType" | "totalHours" | "durationInDays" | "price" | "slotsPerDay" | "isFamilyPlan" | "familySize" | "rewardPointsOnPurchase" | "rewardPointsPerCheckin" | "createdAt" | "updatedAt", ExtArgs["result"]["membershipPlan"]>
   export type MembershipPlanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sport?: boolean | SportDefaultArgs<ExtArgs>
     memberships?: boolean | MembershipPlan$membershipsArgs<ExtArgs>
@@ -16288,6 +16358,8 @@ export namespace Prisma {
       id: string
       name: string
       sportId: string
+      planType: string
+      totalHours: number | null
       durationInDays: number
       price: number
       slotsPerDay: number
@@ -16726,6 +16798,8 @@ export namespace Prisma {
     readonly id: FieldRef<"MembershipPlan", 'String'>
     readonly name: FieldRef<"MembershipPlan", 'String'>
     readonly sportId: FieldRef<"MembershipPlan", 'String'>
+    readonly planType: FieldRef<"MembershipPlan", 'String'>
+    readonly totalHours: FieldRef<"MembershipPlan", 'Int'>
     readonly durationInDays: FieldRef<"MembershipPlan", 'Int'>
     readonly price: FieldRef<"MembershipPlan", 'Float'>
     readonly slotsPerDay: FieldRef<"MembershipPlan", 'Int'>
@@ -17206,8 +17280,22 @@ export namespace Prisma {
 
   export type AggregateMemberMembership = {
     _count: MemberMembershipCountAggregateOutputType | null
+    _avg: MemberMembershipAvgAggregateOutputType | null
+    _sum: MemberMembershipSumAggregateOutputType | null
     _min: MemberMembershipMinAggregateOutputType | null
     _max: MemberMembershipMaxAggregateOutputType | null
+  }
+
+  export type MemberMembershipAvgAggregateOutputType = {
+    totalHours: number | null
+    usedHours: number | null
+    amountPaid: number | null
+  }
+
+  export type MemberMembershipSumAggregateOutputType = {
+    totalHours: number | null
+    usedHours: number | null
+    amountPaid: number | null
   }
 
   export type MemberMembershipMinAggregateOutputType = {
@@ -17217,6 +17305,11 @@ export namespace Prisma {
     startDate: Date | null
     endDate: Date | null
     status: string | null
+    billNumber: string | null
+    membershipType: string | null
+    totalHours: number | null
+    usedHours: number | null
+    amountPaid: number | null
     turfId: string | null
     timeSlot: string | null
     allowedDays: string | null
@@ -17231,6 +17324,11 @@ export namespace Prisma {
     startDate: Date | null
     endDate: Date | null
     status: string | null
+    billNumber: string | null
+    membershipType: string | null
+    totalHours: number | null
+    usedHours: number | null
+    amountPaid: number | null
     turfId: string | null
     timeSlot: string | null
     allowedDays: string | null
@@ -17245,6 +17343,11 @@ export namespace Prisma {
     startDate: number
     endDate: number
     status: number
+    billNumber: number
+    membershipType: number
+    totalHours: number
+    usedHours: number
+    amountPaid: number
     turfId: number
     timeSlot: number
     allowedDays: number
@@ -17254,6 +17357,18 @@ export namespace Prisma {
   }
 
 
+  export type MemberMembershipAvgAggregateInputType = {
+    totalHours?: true
+    usedHours?: true
+    amountPaid?: true
+  }
+
+  export type MemberMembershipSumAggregateInputType = {
+    totalHours?: true
+    usedHours?: true
+    amountPaid?: true
+  }
+
   export type MemberMembershipMinAggregateInputType = {
     id?: true
     memberId?: true
@@ -17261,6 +17376,11 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     status?: true
+    billNumber?: true
+    membershipType?: true
+    totalHours?: true
+    usedHours?: true
+    amountPaid?: true
     turfId?: true
     timeSlot?: true
     allowedDays?: true
@@ -17275,6 +17395,11 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     status?: true
+    billNumber?: true
+    membershipType?: true
+    totalHours?: true
+    usedHours?: true
+    amountPaid?: true
     turfId?: true
     timeSlot?: true
     allowedDays?: true
@@ -17289,6 +17414,11 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     status?: true
+    billNumber?: true
+    membershipType?: true
+    totalHours?: true
+    usedHours?: true
+    amountPaid?: true
     turfId?: true
     timeSlot?: true
     allowedDays?: true
@@ -17335,6 +17465,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: MemberMembershipAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: MemberMembershipSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: MemberMembershipMinAggregateInputType
@@ -17365,6 +17507,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: MemberMembershipCountAggregateInputType | true
+    _avg?: MemberMembershipAvgAggregateInputType
+    _sum?: MemberMembershipSumAggregateInputType
     _min?: MemberMembershipMinAggregateInputType
     _max?: MemberMembershipMaxAggregateInputType
   }
@@ -17376,12 +17520,19 @@ export namespace Prisma {
     startDate: Date
     endDate: Date
     status: string
+    billNumber: string | null
+    membershipType: string
+    totalHours: number | null
+    usedHours: number
+    amountPaid: number | null
     turfId: string | null
     timeSlot: string | null
     allowedDays: string | null
     createdAt: Date
     updatedAt: Date
     _count: MemberMembershipCountAggregateOutputType | null
+    _avg: MemberMembershipAvgAggregateOutputType | null
+    _sum: MemberMembershipSumAggregateOutputType | null
     _min: MemberMembershipMinAggregateOutputType | null
     _max: MemberMembershipMaxAggregateOutputType | null
   }
@@ -17407,6 +17558,11 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     status?: boolean
+    billNumber?: boolean
+    membershipType?: boolean
+    totalHours?: boolean
+    usedHours?: boolean
+    amountPaid?: boolean
     turfId?: boolean
     timeSlot?: boolean
     allowedDays?: boolean
@@ -17415,6 +17571,8 @@ export namespace Prisma {
     member?: boolean | MemberDefaultArgs<ExtArgs>
     membershipPlan?: boolean | MembershipPlanDefaultArgs<ExtArgs>
     turf?: boolean | MemberMembership$turfArgs<ExtArgs>
+    attendances?: boolean | MemberMembership$attendancesArgs<ExtArgs>
+    _count?: boolean | MemberMembershipCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["memberMembership"]>
 
   export type MemberMembershipSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -17424,6 +17582,11 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     status?: boolean
+    billNumber?: boolean
+    membershipType?: boolean
+    totalHours?: boolean
+    usedHours?: boolean
+    amountPaid?: boolean
     turfId?: boolean
     timeSlot?: boolean
     allowedDays?: boolean
@@ -17441,6 +17604,11 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     status?: boolean
+    billNumber?: boolean
+    membershipType?: boolean
+    totalHours?: boolean
+    usedHours?: boolean
+    amountPaid?: boolean
     turfId?: boolean
     timeSlot?: boolean
     allowedDays?: boolean
@@ -17458,6 +17626,11 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     status?: boolean
+    billNumber?: boolean
+    membershipType?: boolean
+    totalHours?: boolean
+    usedHours?: boolean
+    amountPaid?: boolean
     turfId?: boolean
     timeSlot?: boolean
     allowedDays?: boolean
@@ -17465,11 +17638,13 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type MemberMembershipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "memberId" | "membershipPlanId" | "startDate" | "endDate" | "status" | "turfId" | "timeSlot" | "allowedDays" | "createdAt" | "updatedAt", ExtArgs["result"]["memberMembership"]>
+  export type MemberMembershipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "memberId" | "membershipPlanId" | "startDate" | "endDate" | "status" | "billNumber" | "membershipType" | "totalHours" | "usedHours" | "amountPaid" | "turfId" | "timeSlot" | "allowedDays" | "createdAt" | "updatedAt", ExtArgs["result"]["memberMembership"]>
   export type MemberMembershipInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     member?: boolean | MemberDefaultArgs<ExtArgs>
     membershipPlan?: boolean | MembershipPlanDefaultArgs<ExtArgs>
     turf?: boolean | MemberMembership$turfArgs<ExtArgs>
+    attendances?: boolean | MemberMembership$attendancesArgs<ExtArgs>
+    _count?: boolean | MemberMembershipCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type MemberMembershipIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     member?: boolean | MemberDefaultArgs<ExtArgs>
@@ -17488,6 +17663,7 @@ export namespace Prisma {
       member: Prisma.$MemberPayload<ExtArgs>
       membershipPlan: Prisma.$MembershipPlanPayload<ExtArgs>
       turf: Prisma.$TurfPayload<ExtArgs> | null
+      attendances: Prisma.$AttendancePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17496,6 +17672,11 @@ export namespace Prisma {
       startDate: Date
       endDate: Date
       status: string
+      billNumber: string | null
+      membershipType: string
+      totalHours: number | null
+      usedHours: number
+      amountPaid: number | null
       turfId: string | null
       timeSlot: string | null
       allowedDays: string | null
@@ -17898,6 +18079,7 @@ export namespace Prisma {
     member<T extends MemberDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MemberDefaultArgs<ExtArgs>>): Prisma__MemberClient<$Result.GetResult<Prisma.$MemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     membershipPlan<T extends MembershipPlanDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MembershipPlanDefaultArgs<ExtArgs>>): Prisma__MembershipPlanClient<$Result.GetResult<Prisma.$MembershipPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     turf<T extends MemberMembership$turfArgs<ExtArgs> = {}>(args?: Subset<T, MemberMembership$turfArgs<ExtArgs>>): Prisma__TurfClient<$Result.GetResult<Prisma.$TurfPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    attendances<T extends MemberMembership$attendancesArgs<ExtArgs> = {}>(args?: Subset<T, MemberMembership$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17933,6 +18115,11 @@ export namespace Prisma {
     readonly startDate: FieldRef<"MemberMembership", 'DateTime'>
     readonly endDate: FieldRef<"MemberMembership", 'DateTime'>
     readonly status: FieldRef<"MemberMembership", 'String'>
+    readonly billNumber: FieldRef<"MemberMembership", 'String'>
+    readonly membershipType: FieldRef<"MemberMembership", 'String'>
+    readonly totalHours: FieldRef<"MemberMembership", 'Int'>
+    readonly usedHours: FieldRef<"MemberMembership", 'Int'>
+    readonly amountPaid: FieldRef<"MemberMembership", 'Float'>
     readonly turfId: FieldRef<"MemberMembership", 'String'>
     readonly timeSlot: FieldRef<"MemberMembership", 'String'>
     readonly allowedDays: FieldRef<"MemberMembership", 'String'>
@@ -18356,6 +18543,30 @@ export namespace Prisma {
   }
 
   /**
+   * MemberMembership.attendances
+   */
+  export type MemberMembership$attendancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Attendance
+     */
+    select?: AttendanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Attendance
+     */
+    omit?: AttendanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceInclude<ExtArgs> | null
+    where?: AttendanceWhereInput
+    orderBy?: AttendanceOrderByWithRelationInput | AttendanceOrderByWithRelationInput[]
+    cursor?: AttendanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceScalarFieldEnum | AttendanceScalarFieldEnum[]
+  }
+
+  /**
    * MemberMembership without action
    */
   export type MemberMembershipDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18391,6 +18602,7 @@ export namespace Prisma {
     status: string | null
     sportId: string | null
     membershipPlanId: string | null
+    memberMembershipId: string | null
     notes: string | null
     createdAt: Date | null
   }
@@ -18402,6 +18614,7 @@ export namespace Prisma {
     status: string | null
     sportId: string | null
     membershipPlanId: string | null
+    memberMembershipId: string | null
     notes: string | null
     createdAt: Date | null
   }
@@ -18413,6 +18626,7 @@ export namespace Prisma {
     status: number
     sportId: number
     membershipPlanId: number
+    memberMembershipId: number
     notes: number
     createdAt: number
     _all: number
@@ -18426,6 +18640,7 @@ export namespace Prisma {
     status?: true
     sportId?: true
     membershipPlanId?: true
+    memberMembershipId?: true
     notes?: true
     createdAt?: true
   }
@@ -18437,6 +18652,7 @@ export namespace Prisma {
     status?: true
     sportId?: true
     membershipPlanId?: true
+    memberMembershipId?: true
     notes?: true
     createdAt?: true
   }
@@ -18448,6 +18664,7 @@ export namespace Prisma {
     status?: true
     sportId?: true
     membershipPlanId?: true
+    memberMembershipId?: true
     notes?: true
     createdAt?: true
     _all?: true
@@ -18532,6 +18749,7 @@ export namespace Prisma {
     status: string
     sportId: string | null
     membershipPlanId: string | null
+    memberMembershipId: string | null
     notes: string | null
     createdAt: Date
     _count: AttendanceCountAggregateOutputType | null
@@ -18560,11 +18778,13 @@ export namespace Prisma {
     status?: boolean
     sportId?: boolean
     membershipPlanId?: boolean
+    memberMembershipId?: boolean
     notes?: boolean
     createdAt?: boolean
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }, ExtArgs["result"]["attendance"]>
 
   export type AttendanceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -18574,11 +18794,13 @@ export namespace Prisma {
     status?: boolean
     sportId?: boolean
     membershipPlanId?: boolean
+    memberMembershipId?: boolean
     notes?: boolean
     createdAt?: boolean
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }, ExtArgs["result"]["attendance"]>
 
   export type AttendanceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -18588,11 +18810,13 @@ export namespace Prisma {
     status?: boolean
     sportId?: boolean
     membershipPlanId?: boolean
+    memberMembershipId?: boolean
     notes?: boolean
     createdAt?: boolean
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }, ExtArgs["result"]["attendance"]>
 
   export type AttendanceSelectScalar = {
@@ -18602,25 +18826,29 @@ export namespace Prisma {
     status?: boolean
     sportId?: boolean
     membershipPlanId?: boolean
+    memberMembershipId?: boolean
     notes?: boolean
     createdAt?: boolean
   }
 
-  export type AttendanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "memberId" | "date" | "status" | "sportId" | "membershipPlanId" | "notes" | "createdAt", ExtArgs["result"]["attendance"]>
+  export type AttendanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "memberId" | "date" | "status" | "sportId" | "membershipPlanId" | "memberMembershipId" | "notes" | "createdAt", ExtArgs["result"]["attendance"]>
   export type AttendanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }
   export type AttendanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }
   export type AttendanceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     member?: boolean | MemberDefaultArgs<ExtArgs>
     sport?: boolean | Attendance$sportArgs<ExtArgs>
     membershipPlan?: boolean | Attendance$membershipPlanArgs<ExtArgs>
+    memberMembership?: boolean | Attendance$memberMembershipArgs<ExtArgs>
   }
 
   export type $AttendancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18629,6 +18857,7 @@ export namespace Prisma {
       member: Prisma.$MemberPayload<ExtArgs>
       sport: Prisma.$SportPayload<ExtArgs> | null
       membershipPlan: Prisma.$MembershipPlanPayload<ExtArgs> | null
+      memberMembership: Prisma.$MemberMembershipPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -18637,6 +18866,7 @@ export namespace Prisma {
       status: string
       sportId: string | null
       membershipPlanId: string | null
+      memberMembershipId: string | null
       notes: string | null
       createdAt: Date
     }, ExtArgs["result"]["attendance"]>
@@ -19036,6 +19266,7 @@ export namespace Prisma {
     member<T extends MemberDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MemberDefaultArgs<ExtArgs>>): Prisma__MemberClient<$Result.GetResult<Prisma.$MemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     sport<T extends Attendance$sportArgs<ExtArgs> = {}>(args?: Subset<T, Attendance$sportArgs<ExtArgs>>): Prisma__SportClient<$Result.GetResult<Prisma.$SportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     membershipPlan<T extends Attendance$membershipPlanArgs<ExtArgs> = {}>(args?: Subset<T, Attendance$membershipPlanArgs<ExtArgs>>): Prisma__MembershipPlanClient<$Result.GetResult<Prisma.$MembershipPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    memberMembership<T extends Attendance$memberMembershipArgs<ExtArgs> = {}>(args?: Subset<T, Attendance$memberMembershipArgs<ExtArgs>>): Prisma__MemberMembershipClient<$Result.GetResult<Prisma.$MemberMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -19071,6 +19302,7 @@ export namespace Prisma {
     readonly status: FieldRef<"Attendance", 'String'>
     readonly sportId: FieldRef<"Attendance", 'String'>
     readonly membershipPlanId: FieldRef<"Attendance", 'String'>
+    readonly memberMembershipId: FieldRef<"Attendance", 'String'>
     readonly notes: FieldRef<"Attendance", 'String'>
     readonly createdAt: FieldRef<"Attendance", 'DateTime'>
   }
@@ -19507,6 +19739,25 @@ export namespace Prisma {
      */
     include?: MembershipPlanInclude<ExtArgs> | null
     where?: MembershipPlanWhereInput
+  }
+
+  /**
+   * Attendance.memberMembership
+   */
+  export type Attendance$memberMembershipArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the MemberMembership
+     */
+    select?: MemberMembershipSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the MemberMembership
+     */
+    omit?: MemberMembershipOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MemberMembershipInclude<ExtArgs> | null
+    where?: MemberMembershipWhereInput
   }
 
   /**
@@ -52684,6 +52935,7 @@ export namespace Prisma {
     openTime: 'openTime',
     closeTime: 'closeTime',
     slotDurationMinutes: 'slotDurationMinutes',
+    allowInvitations: 'allowInvitations',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -52721,6 +52973,8 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     sportId: 'sportId',
+    planType: 'planType',
+    totalHours: 'totalHours',
     durationInDays: 'durationInDays',
     price: 'price',
     slotsPerDay: 'slotsPerDay',
@@ -52742,6 +52996,11 @@ export namespace Prisma {
     startDate: 'startDate',
     endDate: 'endDate',
     status: 'status',
+    billNumber: 'billNumber',
+    membershipType: 'membershipType',
+    totalHours: 'totalHours',
+    usedHours: 'usedHours',
+    amountPaid: 'amountPaid',
     turfId: 'turfId',
     timeSlot: 'timeSlot',
     allowedDays: 'allowedDays',
@@ -52759,6 +53018,7 @@ export namespace Prisma {
     status: 'status',
     sportId: 'sportId',
     membershipPlanId: 'membershipPlanId',
+    memberMembershipId: 'memberMembershipId',
     notes: 'notes',
     createdAt: 'createdAt'
   };
@@ -53745,6 +54005,7 @@ export namespace Prisma {
     openTime?: StringNullableFilter<"Sport"> | string | null
     closeTime?: StringNullableFilter<"Sport"> | string | null
     slotDurationMinutes?: IntFilter<"Sport"> | number
+    allowInvitations?: BoolFilter<"Sport"> | boolean
     createdAt?: DateTimeFilter<"Sport"> | Date | string
     updatedAt?: DateTimeFilter<"Sport"> | Date | string
     turfs?: TurfSportListRelationFilter
@@ -53765,6 +54026,7 @@ export namespace Prisma {
     openTime?: SortOrderInput | SortOrder
     closeTime?: SortOrderInput | SortOrder
     slotDurationMinutes?: SortOrder
+    allowInvitations?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     turfs?: TurfSportOrderByRelationAggregateInput
@@ -53788,6 +54050,7 @@ export namespace Prisma {
     openTime?: StringNullableFilter<"Sport"> | string | null
     closeTime?: StringNullableFilter<"Sport"> | string | null
     slotDurationMinutes?: IntFilter<"Sport"> | number
+    allowInvitations?: BoolFilter<"Sport"> | boolean
     createdAt?: DateTimeFilter<"Sport"> | Date | string
     updatedAt?: DateTimeFilter<"Sport"> | Date | string
     turfs?: TurfSportListRelationFilter
@@ -53808,6 +54071,7 @@ export namespace Prisma {
     openTime?: SortOrderInput | SortOrder
     closeTime?: SortOrderInput | SortOrder
     slotDurationMinutes?: SortOrder
+    allowInvitations?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: SportCountOrderByAggregateInput
@@ -53829,6 +54093,7 @@ export namespace Prisma {
     openTime?: StringNullableWithAggregatesFilter<"Sport"> | string | null
     closeTime?: StringNullableWithAggregatesFilter<"Sport"> | string | null
     slotDurationMinutes?: IntWithAggregatesFilter<"Sport"> | number
+    allowInvitations?: BoolWithAggregatesFilter<"Sport"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Sport"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Sport"> | Date | string
   }
@@ -53988,6 +54253,8 @@ export namespace Prisma {
     id?: StringFilter<"MembershipPlan"> | string
     name?: StringFilter<"MembershipPlan"> | string
     sportId?: StringFilter<"MembershipPlan"> | string
+    planType?: StringFilter<"MembershipPlan"> | string
+    totalHours?: IntNullableFilter<"MembershipPlan"> | number | null
     durationInDays?: IntFilter<"MembershipPlan"> | number
     price?: FloatFilter<"MembershipPlan"> | number
     slotsPerDay?: IntFilter<"MembershipPlan"> | number
@@ -54006,6 +54273,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     sportId?: SortOrder
+    planType?: SortOrder
+    totalHours?: SortOrderInput | SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -54027,6 +54296,8 @@ export namespace Prisma {
     NOT?: MembershipPlanWhereInput | MembershipPlanWhereInput[]
     name?: StringFilter<"MembershipPlan"> | string
     sportId?: StringFilter<"MembershipPlan"> | string
+    planType?: StringFilter<"MembershipPlan"> | string
+    totalHours?: IntNullableFilter<"MembershipPlan"> | number | null
     durationInDays?: IntFilter<"MembershipPlan"> | number
     price?: FloatFilter<"MembershipPlan"> | number
     slotsPerDay?: IntFilter<"MembershipPlan"> | number
@@ -54045,6 +54316,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     sportId?: SortOrder
+    planType?: SortOrder
+    totalHours?: SortOrderInput | SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -54068,6 +54341,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"MembershipPlan"> | string
     name?: StringWithAggregatesFilter<"MembershipPlan"> | string
     sportId?: StringWithAggregatesFilter<"MembershipPlan"> | string
+    planType?: StringWithAggregatesFilter<"MembershipPlan"> | string
+    totalHours?: IntNullableWithAggregatesFilter<"MembershipPlan"> | number | null
     durationInDays?: IntWithAggregatesFilter<"MembershipPlan"> | number
     price?: FloatWithAggregatesFilter<"MembershipPlan"> | number
     slotsPerDay?: IntWithAggregatesFilter<"MembershipPlan"> | number
@@ -54089,6 +54364,11 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"MemberMembership"> | Date | string
     endDate?: DateTimeFilter<"MemberMembership"> | Date | string
     status?: StringFilter<"MemberMembership"> | string
+    billNumber?: StringNullableFilter<"MemberMembership"> | string | null
+    membershipType?: StringFilter<"MemberMembership"> | string
+    totalHours?: IntNullableFilter<"MemberMembership"> | number | null
+    usedHours?: IntFilter<"MemberMembership"> | number
+    amountPaid?: FloatNullableFilter<"MemberMembership"> | number | null
     turfId?: StringNullableFilter<"MemberMembership"> | string | null
     timeSlot?: StringNullableFilter<"MemberMembership"> | string | null
     allowedDays?: StringNullableFilter<"MemberMembership"> | string | null
@@ -54097,6 +54377,7 @@ export namespace Prisma {
     member?: XOR<MemberScalarRelationFilter, MemberWhereInput>
     membershipPlan?: XOR<MembershipPlanScalarRelationFilter, MembershipPlanWhereInput>
     turf?: XOR<TurfNullableScalarRelationFilter, TurfWhereInput> | null
+    attendances?: AttendanceListRelationFilter
   }
 
   export type MemberMembershipOrderByWithRelationInput = {
@@ -54106,6 +54387,11 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     status?: SortOrder
+    billNumber?: SortOrderInput | SortOrder
+    membershipType?: SortOrder
+    totalHours?: SortOrderInput | SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrderInput | SortOrder
     turfId?: SortOrderInput | SortOrder
     timeSlot?: SortOrderInput | SortOrder
     allowedDays?: SortOrderInput | SortOrder
@@ -54114,6 +54400,7 @@ export namespace Prisma {
     member?: MemberOrderByWithRelationInput
     membershipPlan?: MembershipPlanOrderByWithRelationInput
     turf?: TurfOrderByWithRelationInput
+    attendances?: AttendanceOrderByRelationAggregateInput
   }
 
   export type MemberMembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -54126,6 +54413,11 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"MemberMembership"> | Date | string
     endDate?: DateTimeFilter<"MemberMembership"> | Date | string
     status?: StringFilter<"MemberMembership"> | string
+    billNumber?: StringNullableFilter<"MemberMembership"> | string | null
+    membershipType?: StringFilter<"MemberMembership"> | string
+    totalHours?: IntNullableFilter<"MemberMembership"> | number | null
+    usedHours?: IntFilter<"MemberMembership"> | number
+    amountPaid?: FloatNullableFilter<"MemberMembership"> | number | null
     turfId?: StringNullableFilter<"MemberMembership"> | string | null
     timeSlot?: StringNullableFilter<"MemberMembership"> | string | null
     allowedDays?: StringNullableFilter<"MemberMembership"> | string | null
@@ -54134,6 +54426,7 @@ export namespace Prisma {
     member?: XOR<MemberScalarRelationFilter, MemberWhereInput>
     membershipPlan?: XOR<MembershipPlanScalarRelationFilter, MembershipPlanWhereInput>
     turf?: XOR<TurfNullableScalarRelationFilter, TurfWhereInput> | null
+    attendances?: AttendanceListRelationFilter
   }, "id">
 
   export type MemberMembershipOrderByWithAggregationInput = {
@@ -54143,14 +54436,21 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     status?: SortOrder
+    billNumber?: SortOrderInput | SortOrder
+    membershipType?: SortOrder
+    totalHours?: SortOrderInput | SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrderInput | SortOrder
     turfId?: SortOrderInput | SortOrder
     timeSlot?: SortOrderInput | SortOrder
     allowedDays?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: MemberMembershipCountOrderByAggregateInput
+    _avg?: MemberMembershipAvgOrderByAggregateInput
     _max?: MemberMembershipMaxOrderByAggregateInput
     _min?: MemberMembershipMinOrderByAggregateInput
+    _sum?: MemberMembershipSumOrderByAggregateInput
   }
 
   export type MemberMembershipScalarWhereWithAggregatesInput = {
@@ -54163,6 +54463,11 @@ export namespace Prisma {
     startDate?: DateTimeWithAggregatesFilter<"MemberMembership"> | Date | string
     endDate?: DateTimeWithAggregatesFilter<"MemberMembership"> | Date | string
     status?: StringWithAggregatesFilter<"MemberMembership"> | string
+    billNumber?: StringNullableWithAggregatesFilter<"MemberMembership"> | string | null
+    membershipType?: StringWithAggregatesFilter<"MemberMembership"> | string
+    totalHours?: IntNullableWithAggregatesFilter<"MemberMembership"> | number | null
+    usedHours?: IntWithAggregatesFilter<"MemberMembership"> | number
+    amountPaid?: FloatNullableWithAggregatesFilter<"MemberMembership"> | number | null
     turfId?: StringNullableWithAggregatesFilter<"MemberMembership"> | string | null
     timeSlot?: StringNullableWithAggregatesFilter<"MemberMembership"> | string | null
     allowedDays?: StringNullableWithAggregatesFilter<"MemberMembership"> | string | null
@@ -54180,11 +54485,13 @@ export namespace Prisma {
     status?: StringFilter<"Attendance"> | string
     sportId?: StringNullableFilter<"Attendance"> | string | null
     membershipPlanId?: StringNullableFilter<"Attendance"> | string | null
+    memberMembershipId?: StringNullableFilter<"Attendance"> | string | null
     notes?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     member?: XOR<MemberScalarRelationFilter, MemberWhereInput>
     sport?: XOR<SportNullableScalarRelationFilter, SportWhereInput> | null
     membershipPlan?: XOR<MembershipPlanNullableScalarRelationFilter, MembershipPlanWhereInput> | null
+    memberMembership?: XOR<MemberMembershipNullableScalarRelationFilter, MemberMembershipWhereInput> | null
   }
 
   export type AttendanceOrderByWithRelationInput = {
@@ -54194,11 +54501,13 @@ export namespace Prisma {
     status?: SortOrder
     sportId?: SortOrderInput | SortOrder
     membershipPlanId?: SortOrderInput | SortOrder
+    memberMembershipId?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     member?: MemberOrderByWithRelationInput
     sport?: SportOrderByWithRelationInput
     membershipPlan?: MembershipPlanOrderByWithRelationInput
+    memberMembership?: MemberMembershipOrderByWithRelationInput
   }
 
   export type AttendanceWhereUniqueInput = Prisma.AtLeast<{
@@ -54211,11 +54520,13 @@ export namespace Prisma {
     status?: StringFilter<"Attendance"> | string
     sportId?: StringNullableFilter<"Attendance"> | string | null
     membershipPlanId?: StringNullableFilter<"Attendance"> | string | null
+    memberMembershipId?: StringNullableFilter<"Attendance"> | string | null
     notes?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     member?: XOR<MemberScalarRelationFilter, MemberWhereInput>
     sport?: XOR<SportNullableScalarRelationFilter, SportWhereInput> | null
     membershipPlan?: XOR<MembershipPlanNullableScalarRelationFilter, MembershipPlanWhereInput> | null
+    memberMembership?: XOR<MemberMembershipNullableScalarRelationFilter, MemberMembershipWhereInput> | null
   }, "id">
 
   export type AttendanceOrderByWithAggregationInput = {
@@ -54225,6 +54536,7 @@ export namespace Prisma {
     status?: SortOrder
     sportId?: SortOrderInput | SortOrder
     membershipPlanId?: SortOrderInput | SortOrder
+    memberMembershipId?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AttendanceCountOrderByAggregateInput
@@ -54242,6 +54554,7 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"Attendance"> | string
     sportId?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     membershipPlanId?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    memberMembershipId?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     notes?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
   }
@@ -56970,6 +57283,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -56990,6 +57304,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -57010,6 +57325,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -57030,6 +57346,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -57050,6 +57367,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -57063,6 +57381,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -57076,6 +57395,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -57237,6 +57557,8 @@ export namespace Prisma {
   export type MembershipPlanCreateInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -57255,6 +57577,8 @@ export namespace Prisma {
     id?: string
     name: string
     sportId: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -57271,6 +57595,8 @@ export namespace Prisma {
   export type MembershipPlanUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -57289,6 +57615,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     sportId?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -57306,6 +57634,8 @@ export namespace Prisma {
     id?: string
     name: string
     sportId: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -57320,6 +57650,8 @@ export namespace Prisma {
   export type MembershipPlanUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -57335,6 +57667,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     sportId?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -57351,6 +57685,11 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
@@ -57358,6 +57697,7 @@ export namespace Prisma {
     member: MemberCreateNestedOneWithoutMembershipsInput
     membershipPlan: MembershipPlanCreateNestedOneWithoutMembershipsInput
     turf?: TurfCreateNestedOneWithoutMemberMembershipsInput
+    attendances?: AttendanceCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipUncheckedCreateInput = {
@@ -57367,11 +57707,17 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipUpdateInput = {
@@ -57379,6 +57725,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57386,6 +57737,7 @@ export namespace Prisma {
     member?: MemberUpdateOneRequiredWithoutMembershipsNestedInput
     membershipPlan?: MembershipPlanUpdateOneRequiredWithoutMembershipsNestedInput
     turf?: TurfUpdateOneWithoutMemberMembershipsNestedInput
+    attendances?: AttendanceUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateInput = {
@@ -57395,11 +57747,17 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipCreateManyInput = {
@@ -57409,6 +57767,11 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
@@ -57421,6 +57784,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57434,6 +57802,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57450,6 +57823,7 @@ export namespace Prisma {
     member: MemberCreateNestedOneWithoutAttendancesInput
     sport?: SportCreateNestedOneWithoutAttendancesInput
     membershipPlan?: MembershipPlanCreateNestedOneWithoutAttendancesInput
+    memberMembership?: MemberMembershipCreateNestedOneWithoutAttendancesInput
   }
 
   export type AttendanceUncheckedCreateInput = {
@@ -57459,6 +57833,7 @@ export namespace Prisma {
     status?: string
     sportId?: string | null
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -57472,6 +57847,7 @@ export namespace Prisma {
     member?: MemberUpdateOneRequiredWithoutAttendancesNestedInput
     sport?: SportUpdateOneWithoutAttendancesNestedInput
     membershipPlan?: MembershipPlanUpdateOneWithoutAttendancesNestedInput
+    memberMembership?: MemberMembershipUpdateOneWithoutAttendancesNestedInput
   }
 
   export type AttendanceUncheckedUpdateInput = {
@@ -57481,6 +57857,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -57492,6 +57869,7 @@ export namespace Prisma {
     status?: string
     sportId?: string | null
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -57511,6 +57889,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -60569,6 +60948,7 @@ export namespace Prisma {
     openTime?: SortOrder
     closeTime?: SortOrder
     slotDurationMinutes?: SortOrder
+    allowInvitations?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -60587,6 +60967,7 @@ export namespace Prisma {
     openTime?: SortOrder
     closeTime?: SortOrder
     slotDurationMinutes?: SortOrder
+    allowInvitations?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -60600,6 +60981,7 @@ export namespace Prisma {
     openTime?: SortOrder
     closeTime?: SortOrder
     slotDurationMinutes?: SortOrder
+    allowInvitations?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -60771,6 +61153,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     sportId?: SortOrder
+    planType?: SortOrder
+    totalHours?: SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -60783,6 +61167,7 @@ export namespace Prisma {
   }
 
   export type MembershipPlanAvgOrderByAggregateInput = {
+    totalHours?: SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -60795,6 +61180,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     sportId?: SortOrder
+    planType?: SortOrder
+    totalHours?: SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -60810,6 +61197,8 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     sportId?: SortOrder
+    planType?: SortOrder
+    totalHours?: SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -60822,6 +61211,7 @@ export namespace Prisma {
   }
 
   export type MembershipPlanSumOrderByAggregateInput = {
+    totalHours?: SortOrder
     durationInDays?: SortOrder
     price?: SortOrder
     slotsPerDay?: SortOrder
@@ -60842,11 +61232,22 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     status?: SortOrder
+    billNumber?: SortOrder
+    membershipType?: SortOrder
+    totalHours?: SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrder
     turfId?: SortOrder
     timeSlot?: SortOrder
     allowedDays?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type MemberMembershipAvgOrderByAggregateInput = {
+    totalHours?: SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrder
   }
 
   export type MemberMembershipMaxOrderByAggregateInput = {
@@ -60856,6 +61257,11 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     status?: SortOrder
+    billNumber?: SortOrder
+    membershipType?: SortOrder
+    totalHours?: SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrder
     turfId?: SortOrder
     timeSlot?: SortOrder
     allowedDays?: SortOrder
@@ -60870,11 +61276,22 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     status?: SortOrder
+    billNumber?: SortOrder
+    membershipType?: SortOrder
+    totalHours?: SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrder
     turfId?: SortOrder
     timeSlot?: SortOrder
     allowedDays?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type MemberMembershipSumOrderByAggregateInput = {
+    totalHours?: SortOrder
+    usedHours?: SortOrder
+    amountPaid?: SortOrder
   }
 
   export type SportNullableScalarRelationFilter = {
@@ -60887,6 +61304,11 @@ export namespace Prisma {
     isNot?: MembershipPlanWhereInput | null
   }
 
+  export type MemberMembershipNullableScalarRelationFilter = {
+    is?: MemberMembershipWhereInput | null
+    isNot?: MemberMembershipWhereInput | null
+  }
+
   export type AttendanceCountOrderByAggregateInput = {
     id?: SortOrder
     memberId?: SortOrder
@@ -60894,6 +61316,7 @@ export namespace Prisma {
     status?: SortOrder
     sportId?: SortOrder
     membershipPlanId?: SortOrder
+    memberMembershipId?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -60905,6 +61328,7 @@ export namespace Prisma {
     status?: SortOrder
     sportId?: SortOrder
     membershipPlanId?: SortOrder
+    memberMembershipId?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -60916,6 +61340,7 @@ export namespace Prisma {
     status?: SortOrder
     sportId?: SortOrder
     membershipPlanId?: SortOrder
+    memberMembershipId?: SortOrder
     notes?: SortOrder
     createdAt?: SortOrder
   }
@@ -63797,6 +64222,20 @@ export namespace Prisma {
     connect?: TurfWhereUniqueInput
   }
 
+  export type AttendanceCreateNestedManyWithoutMemberMembershipInput = {
+    create?: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput> | AttendanceCreateWithoutMemberMembershipInput[] | AttendanceUncheckedCreateWithoutMemberMembershipInput[]
+    connectOrCreate?: AttendanceCreateOrConnectWithoutMemberMembershipInput | AttendanceCreateOrConnectWithoutMemberMembershipInput[]
+    createMany?: AttendanceCreateManyMemberMembershipInputEnvelope
+    connect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+  }
+
+  export type AttendanceUncheckedCreateNestedManyWithoutMemberMembershipInput = {
+    create?: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput> | AttendanceCreateWithoutMemberMembershipInput[] | AttendanceUncheckedCreateWithoutMemberMembershipInput[]
+    connectOrCreate?: AttendanceCreateOrConnectWithoutMemberMembershipInput | AttendanceCreateOrConnectWithoutMemberMembershipInput[]
+    createMany?: AttendanceCreateManyMemberMembershipInputEnvelope
+    connect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+  }
+
   export type MemberUpdateOneRequiredWithoutMembershipsNestedInput = {
     create?: XOR<MemberCreateWithoutMembershipsInput, MemberUncheckedCreateWithoutMembershipsInput>
     connectOrCreate?: MemberCreateOrConnectWithoutMembershipsInput
@@ -63823,6 +64262,34 @@ export namespace Prisma {
     update?: XOR<XOR<TurfUpdateToOneWithWhereWithoutMemberMembershipsInput, TurfUpdateWithoutMemberMembershipsInput>, TurfUncheckedUpdateWithoutMemberMembershipsInput>
   }
 
+  export type AttendanceUpdateManyWithoutMemberMembershipNestedInput = {
+    create?: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput> | AttendanceCreateWithoutMemberMembershipInput[] | AttendanceUncheckedCreateWithoutMemberMembershipInput[]
+    connectOrCreate?: AttendanceCreateOrConnectWithoutMemberMembershipInput | AttendanceCreateOrConnectWithoutMemberMembershipInput[]
+    upsert?: AttendanceUpsertWithWhereUniqueWithoutMemberMembershipInput | AttendanceUpsertWithWhereUniqueWithoutMemberMembershipInput[]
+    createMany?: AttendanceCreateManyMemberMembershipInputEnvelope
+    set?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    disconnect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    delete?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    connect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    update?: AttendanceUpdateWithWhereUniqueWithoutMemberMembershipInput | AttendanceUpdateWithWhereUniqueWithoutMemberMembershipInput[]
+    updateMany?: AttendanceUpdateManyWithWhereWithoutMemberMembershipInput | AttendanceUpdateManyWithWhereWithoutMemberMembershipInput[]
+    deleteMany?: AttendanceScalarWhereInput | AttendanceScalarWhereInput[]
+  }
+
+  export type AttendanceUncheckedUpdateManyWithoutMemberMembershipNestedInput = {
+    create?: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput> | AttendanceCreateWithoutMemberMembershipInput[] | AttendanceUncheckedCreateWithoutMemberMembershipInput[]
+    connectOrCreate?: AttendanceCreateOrConnectWithoutMemberMembershipInput | AttendanceCreateOrConnectWithoutMemberMembershipInput[]
+    upsert?: AttendanceUpsertWithWhereUniqueWithoutMemberMembershipInput | AttendanceUpsertWithWhereUniqueWithoutMemberMembershipInput[]
+    createMany?: AttendanceCreateManyMemberMembershipInputEnvelope
+    set?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    disconnect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    delete?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    connect?: AttendanceWhereUniqueInput | AttendanceWhereUniqueInput[]
+    update?: AttendanceUpdateWithWhereUniqueWithoutMemberMembershipInput | AttendanceUpdateWithWhereUniqueWithoutMemberMembershipInput[]
+    updateMany?: AttendanceUpdateManyWithWhereWithoutMemberMembershipInput | AttendanceUpdateManyWithWhereWithoutMemberMembershipInput[]
+    deleteMany?: AttendanceScalarWhereInput | AttendanceScalarWhereInput[]
+  }
+
   export type MemberCreateNestedOneWithoutAttendancesInput = {
     create?: XOR<MemberCreateWithoutAttendancesInput, MemberUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: MemberCreateOrConnectWithoutAttendancesInput
@@ -63839,6 +64306,12 @@ export namespace Prisma {
     create?: XOR<MembershipPlanCreateWithoutAttendancesInput, MembershipPlanUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: MembershipPlanCreateOrConnectWithoutAttendancesInput
     connect?: MembershipPlanWhereUniqueInput
+  }
+
+  export type MemberMembershipCreateNestedOneWithoutAttendancesInput = {
+    create?: XOR<MemberMembershipCreateWithoutAttendancesInput, MemberMembershipUncheckedCreateWithoutAttendancesInput>
+    connectOrCreate?: MemberMembershipCreateOrConnectWithoutAttendancesInput
+    connect?: MemberMembershipWhereUniqueInput
   }
 
   export type MemberUpdateOneRequiredWithoutAttendancesNestedInput = {
@@ -63867,6 +64340,16 @@ export namespace Prisma {
     delete?: MembershipPlanWhereInput | boolean
     connect?: MembershipPlanWhereUniqueInput
     update?: XOR<XOR<MembershipPlanUpdateToOneWithWhereWithoutAttendancesInput, MembershipPlanUpdateWithoutAttendancesInput>, MembershipPlanUncheckedUpdateWithoutAttendancesInput>
+  }
+
+  export type MemberMembershipUpdateOneWithoutAttendancesNestedInput = {
+    create?: XOR<MemberMembershipCreateWithoutAttendancesInput, MemberMembershipUncheckedCreateWithoutAttendancesInput>
+    connectOrCreate?: MemberMembershipCreateOrConnectWithoutAttendancesInput
+    upsert?: MemberMembershipUpsertWithoutAttendancesInput
+    disconnect?: MemberMembershipWhereInput | boolean
+    delete?: MemberMembershipWhereInput | boolean
+    connect?: MemberMembershipWhereUniqueInput
+    update?: XOR<XOR<MemberMembershipUpdateToOneWithWhereWithoutAttendancesInput, MemberMembershipUpdateWithoutAttendancesInput>, MemberMembershipUncheckedUpdateWithoutAttendancesInput>
   }
 
   export type TurfCreateNestedOneWithoutBookingsInput = {
@@ -65527,12 +66010,18 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     membershipPlan: MembershipPlanCreateNestedOneWithoutMembershipsInput
     turf?: TurfCreateNestedOneWithoutMemberMembershipsInput
+    attendances?: AttendanceCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipUncheckedCreateWithoutMemberInput = {
@@ -65541,11 +66030,17 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipCreateOrConnectWithoutMemberInput = {
@@ -65565,6 +66060,7 @@ export namespace Prisma {
     createdAt?: Date | string
     sport?: SportCreateNestedOneWithoutAttendancesInput
     membershipPlan?: MembershipPlanCreateNestedOneWithoutAttendancesInput
+    memberMembership?: MemberMembershipCreateNestedOneWithoutAttendancesInput
   }
 
   export type AttendanceUncheckedCreateWithoutMemberInput = {
@@ -65573,6 +66069,7 @@ export namespace Prisma {
     status?: string
     sportId?: string | null
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -66073,6 +66570,11 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"MemberMembership"> | Date | string
     endDate?: DateTimeFilter<"MemberMembership"> | Date | string
     status?: StringFilter<"MemberMembership"> | string
+    billNumber?: StringNullableFilter<"MemberMembership"> | string | null
+    membershipType?: StringFilter<"MemberMembership"> | string
+    totalHours?: IntNullableFilter<"MemberMembership"> | number | null
+    usedHours?: IntFilter<"MemberMembership"> | number
+    amountPaid?: FloatNullableFilter<"MemberMembership"> | number | null
     turfId?: StringNullableFilter<"MemberMembership"> | string | null
     timeSlot?: StringNullableFilter<"MemberMembership"> | string | null
     allowedDays?: StringNullableFilter<"MemberMembership"> | string | null
@@ -66106,6 +66608,7 @@ export namespace Prisma {
     status?: StringFilter<"Attendance"> | string
     sportId?: StringNullableFilter<"Attendance"> | string | null
     membershipPlanId?: StringNullableFilter<"Attendance"> | string | null
+    memberMembershipId?: StringNullableFilter<"Attendance"> | string | null
     notes?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
   }
@@ -66689,6 +67192,8 @@ export namespace Prisma {
   export type MembershipPlanCreateWithoutSportInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -66705,6 +67210,8 @@ export namespace Prisma {
   export type MembershipPlanUncheckedCreateWithoutSportInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -66735,6 +67242,7 @@ export namespace Prisma {
     createdAt?: Date | string
     member: MemberCreateNestedOneWithoutAttendancesInput
     membershipPlan?: MembershipPlanCreateNestedOneWithoutAttendancesInput
+    memberMembership?: MemberMembershipCreateNestedOneWithoutAttendancesInput
   }
 
   export type AttendanceUncheckedCreateWithoutSportInput = {
@@ -66743,6 +67251,7 @@ export namespace Prisma {
     date?: Date | string
     status?: string
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -66973,6 +67482,8 @@ export namespace Prisma {
     id?: StringFilter<"MembershipPlan"> | string
     name?: StringFilter<"MembershipPlan"> | string
     sportId?: StringFilter<"MembershipPlan"> | string
+    planType?: StringFilter<"MembershipPlan"> | string
+    totalHours?: IntNullableFilter<"MembershipPlan"> | number | null
     durationInDays?: IntFilter<"MembershipPlan"> | number
     price?: FloatFilter<"MembershipPlan"> | number
     slotsPerDay?: IntFilter<"MembershipPlan"> | number
@@ -67274,12 +67785,18 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     member: MemberCreateNestedOneWithoutMembershipsInput
     membershipPlan: MembershipPlanCreateNestedOneWithoutMembershipsInput
+    attendances?: AttendanceCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipUncheckedCreateWithoutTurfInput = {
@@ -67289,10 +67806,16 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipCreateOrConnectWithoutTurfInput = {
@@ -67483,6 +68006,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     membershipPlans?: MembershipPlanCreateNestedManyWithoutSportInput
@@ -67502,6 +68026,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     membershipPlans?: MembershipPlanUncheckedCreateNestedManyWithoutSportInput
@@ -67584,6 +68109,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     membershipPlans?: MembershipPlanUpdateManyWithoutSportNestedInput
@@ -67603,6 +68129,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     membershipPlans?: MembershipPlanUncheckedUpdateManyWithoutSportNestedInput
@@ -67622,6 +68149,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -67641,6 +68169,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -67661,12 +68190,18 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     member: MemberCreateNestedOneWithoutMembershipsInput
     turf?: TurfCreateNestedOneWithoutMemberMembershipsInput
+    attendances?: AttendanceCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipUncheckedCreateWithoutMembershipPlanInput = {
@@ -67675,11 +68210,17 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutMemberMembershipInput
   }
 
   export type MemberMembershipCreateOrConnectWithoutMembershipPlanInput = {
@@ -67699,6 +68240,7 @@ export namespace Prisma {
     createdAt?: Date | string
     member: MemberCreateNestedOneWithoutAttendancesInput
     sport?: SportCreateNestedOneWithoutAttendancesInput
+    memberMembership?: MemberMembershipCreateNestedOneWithoutAttendancesInput
   }
 
   export type AttendanceUncheckedCreateWithoutMembershipPlanInput = {
@@ -67707,6 +68249,7 @@ export namespace Prisma {
     date?: Date | string
     status?: string
     sportId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -67740,6 +68283,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -67759,6 +68303,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -67867,6 +68412,8 @@ export namespace Prisma {
   export type MembershipPlanCreateWithoutMembershipsInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -67884,6 +68431,8 @@ export namespace Prisma {
     id?: string
     name: string
     sportId: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -67940,6 +68489,37 @@ export namespace Prisma {
   export type TurfCreateOrConnectWithoutMemberMembershipsInput = {
     where: TurfWhereUniqueInput
     create: XOR<TurfCreateWithoutMemberMembershipsInput, TurfUncheckedCreateWithoutMemberMembershipsInput>
+  }
+
+  export type AttendanceCreateWithoutMemberMembershipInput = {
+    id?: string
+    date?: Date | string
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    member: MemberCreateNestedOneWithoutAttendancesInput
+    sport?: SportCreateNestedOneWithoutAttendancesInput
+    membershipPlan?: MembershipPlanCreateNestedOneWithoutAttendancesInput
+  }
+
+  export type AttendanceUncheckedCreateWithoutMemberMembershipInput = {
+    id?: string
+    memberId: string
+    date?: Date | string
+    status?: string
+    sportId?: string | null
+    membershipPlanId?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceCreateOrConnectWithoutMemberMembershipInput = {
+    where: AttendanceWhereUniqueInput
+    create: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput>
+  }
+
+  export type AttendanceCreateManyMemberMembershipInputEnvelope = {
+    data: AttendanceCreateManyMemberMembershipInput | AttendanceCreateManyMemberMembershipInput[]
   }
 
   export type MemberUpsertWithoutMembershipsInput = {
@@ -68025,6 +68605,8 @@ export namespace Prisma {
   export type MembershipPlanUpdateWithoutMembershipsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -68042,6 +68624,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     sportId?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -68099,6 +68683,22 @@ export namespace Prisma {
     childTurfs?: TurfUncheckedUpdateManyWithoutParentTurfNestedInput
     sports?: TurfSportUncheckedUpdateManyWithoutTurfNestedInput
     bookings?: BookingUncheckedUpdateManyWithoutTurfNestedInput
+  }
+
+  export type AttendanceUpsertWithWhereUniqueWithoutMemberMembershipInput = {
+    where: AttendanceWhereUniqueInput
+    update: XOR<AttendanceUpdateWithoutMemberMembershipInput, AttendanceUncheckedUpdateWithoutMemberMembershipInput>
+    create: XOR<AttendanceCreateWithoutMemberMembershipInput, AttendanceUncheckedCreateWithoutMemberMembershipInput>
+  }
+
+  export type AttendanceUpdateWithWhereUniqueWithoutMemberMembershipInput = {
+    where: AttendanceWhereUniqueInput
+    data: XOR<AttendanceUpdateWithoutMemberMembershipInput, AttendanceUncheckedUpdateWithoutMemberMembershipInput>
+  }
+
+  export type AttendanceUpdateManyWithWhereWithoutMemberMembershipInput = {
+    where: AttendanceScalarWhereInput
+    data: XOR<AttendanceUpdateManyMutationInput, AttendanceUncheckedUpdateManyWithoutMemberMembershipInput>
   }
 
   export type MemberCreateWithoutAttendancesInput = {
@@ -68173,6 +68773,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -68192,6 +68793,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -68210,6 +68812,8 @@ export namespace Prisma {
   export type MembershipPlanCreateWithoutAttendancesInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -68227,6 +68831,8 @@ export namespace Prisma {
     id?: string
     name: string
     sportId: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -68242,6 +68848,49 @@ export namespace Prisma {
   export type MembershipPlanCreateOrConnectWithoutAttendancesInput = {
     where: MembershipPlanWhereUniqueInput
     create: XOR<MembershipPlanCreateWithoutAttendancesInput, MembershipPlanUncheckedCreateWithoutAttendancesInput>
+  }
+
+  export type MemberMembershipCreateWithoutAttendancesInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
+    timeSlot?: string | null
+    allowedDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    member: MemberCreateNestedOneWithoutMembershipsInput
+    membershipPlan: MembershipPlanCreateNestedOneWithoutMembershipsInput
+    turf?: TurfCreateNestedOneWithoutMemberMembershipsInput
+  }
+
+  export type MemberMembershipUncheckedCreateWithoutAttendancesInput = {
+    id?: string
+    memberId: string
+    membershipPlanId: string
+    startDate: Date | string
+    endDate: Date | string
+    status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
+    turfId?: string | null
+    timeSlot?: string | null
+    allowedDays?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type MemberMembershipCreateOrConnectWithoutAttendancesInput = {
+    where: MemberMembershipWhereUniqueInput
+    create: XOR<MemberMembershipCreateWithoutAttendancesInput, MemberMembershipUncheckedCreateWithoutAttendancesInput>
   }
 
   export type MemberUpsertWithoutAttendancesInput = {
@@ -68333,6 +68982,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -68352,6 +69002,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -68376,6 +69027,8 @@ export namespace Prisma {
   export type MembershipPlanUpdateWithoutAttendancesInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -68393,6 +69046,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     sportId?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -68403,6 +69058,55 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: MemberMembershipUncheckedUpdateManyWithoutMembershipPlanNestedInput
+  }
+
+  export type MemberMembershipUpsertWithoutAttendancesInput = {
+    update: XOR<MemberMembershipUpdateWithoutAttendancesInput, MemberMembershipUncheckedUpdateWithoutAttendancesInput>
+    create: XOR<MemberMembershipCreateWithoutAttendancesInput, MemberMembershipUncheckedCreateWithoutAttendancesInput>
+    where?: MemberMembershipWhereInput
+  }
+
+  export type MemberMembershipUpdateToOneWithWhereWithoutAttendancesInput = {
+    where?: MemberMembershipWhereInput
+    data: XOR<MemberMembershipUpdateWithoutAttendancesInput, MemberMembershipUncheckedUpdateWithoutAttendancesInput>
+  }
+
+  export type MemberMembershipUpdateWithoutAttendancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
+    timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: MemberUpdateOneRequiredWithoutMembershipsNestedInput
+    membershipPlan?: MembershipPlanUpdateOneRequiredWithoutMembershipsNestedInput
+    turf?: TurfUpdateOneWithoutMemberMembershipsNestedInput
+  }
+
+  export type MemberMembershipUncheckedUpdateWithoutAttendancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: StringFieldUpdateOperationsInput | string
+    membershipPlanId?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
+    turfId?: NullableStringFieldUpdateOperationsInput | string | null
+    timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
+    allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TurfCreateWithoutBookingsInput = {
@@ -68518,6 +69222,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -68537,6 +69242,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -68866,6 +69572,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -68885,6 +69592,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -69784,6 +70492,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -69803,6 +70512,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -69873,6 +70583,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -69892,6 +70603,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -71418,6 +72130,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -71437,6 +72150,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -71472,6 +72186,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -71491,6 +72206,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -71573,6 +72289,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportCreateNestedManyWithoutSportInput
@@ -71592,6 +72309,7 @@ export namespace Prisma {
     openTime?: string | null
     closeTime?: string | null
     slotDurationMinutes?: number
+    allowInvitations?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     turfs?: TurfSportUncheckedCreateNestedManyWithoutSportInput
@@ -71696,6 +72414,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUpdateManyWithoutSportNestedInput
@@ -71715,6 +72434,7 @@ export namespace Prisma {
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
     closeTime?: NullableStringFieldUpdateOperationsInput | string | null
     slotDurationMinutes?: IntFieldUpdateOperationsInput | number
+    allowInvitations?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     turfs?: TurfSportUncheckedUpdateManyWithoutSportNestedInput
@@ -72904,6 +73624,11 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
@@ -72917,6 +73642,7 @@ export namespace Prisma {
     status?: string
     sportId?: string | null
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -73073,12 +73799,18 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     membershipPlan?: MembershipPlanUpdateOneRequiredWithoutMembershipsNestedInput
     turf?: TurfUpdateOneWithoutMemberMembershipsNestedInput
+    attendances?: AttendanceUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateWithoutMemberInput = {
@@ -73087,11 +73819,17 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateManyWithoutMemberInput = {
@@ -73100,6 +73838,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
@@ -73115,6 +73858,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sport?: SportUpdateOneWithoutAttendancesNestedInput
     membershipPlan?: MembershipPlanUpdateOneWithoutAttendancesNestedInput
+    memberMembership?: MemberMembershipUpdateOneWithoutAttendancesNestedInput
   }
 
   export type AttendanceUncheckedUpdateWithoutMemberInput = {
@@ -73123,6 +73867,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -73133,6 +73878,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -73601,6 +74347,8 @@ export namespace Prisma {
   export type MembershipPlanCreateManySportInput = {
     id?: string
     name: string
+    planType?: string
+    totalHours?: number | null
     durationInDays: number
     price: number
     slotsPerDay?: number
@@ -73618,6 +74366,7 @@ export namespace Prisma {
     date?: Date | string
     status?: string
     membershipPlanId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -73697,6 +74446,8 @@ export namespace Prisma {
   export type MembershipPlanUpdateWithoutSportInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -73713,6 +74464,8 @@ export namespace Prisma {
   export type MembershipPlanUncheckedUpdateWithoutSportInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -73729,6 +74482,8 @@ export namespace Prisma {
   export type MembershipPlanUncheckedUpdateManyWithoutSportInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    planType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
     durationInDays?: IntFieldUpdateOperationsInput | number
     price?: FloatFieldUpdateOperationsInput | number
     slotsPerDay?: IntFieldUpdateOperationsInput | number
@@ -73748,6 +74503,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     member?: MemberUpdateOneRequiredWithoutAttendancesNestedInput
     membershipPlan?: MembershipPlanUpdateOneWithoutAttendancesNestedInput
+    memberMembership?: MemberMembershipUpdateOneWithoutAttendancesNestedInput
   }
 
   export type AttendanceUncheckedUpdateWithoutSportInput = {
@@ -73756,6 +74512,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -73766,6 +74523,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -74010,6 +74768,11 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     timeSlot?: string | null
     allowedDays?: string | null
     createdAt?: Date | string
@@ -74158,12 +74921,18 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     member?: MemberUpdateOneRequiredWithoutMembershipsNestedInput
     membershipPlan?: MembershipPlanUpdateOneRequiredWithoutMembershipsNestedInput
+    attendances?: AttendanceUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateWithoutTurfInput = {
@@ -74173,10 +74942,16 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateManyWithoutTurfInput = {
@@ -74186,6 +74961,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74198,6 +74978,11 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     status?: string
+    billNumber?: string | null
+    membershipType?: string
+    totalHours?: number | null
+    usedHours?: number
+    amountPaid?: number | null
     turfId?: string | null
     timeSlot?: string | null
     allowedDays?: string | null
@@ -74211,6 +74996,7 @@ export namespace Prisma {
     date?: Date | string
     status?: string
     sportId?: string | null
+    memberMembershipId?: string | null
     notes?: string | null
     createdAt?: Date | string
   }
@@ -74220,12 +75006,18 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     member?: MemberUpdateOneRequiredWithoutMembershipsNestedInput
     turf?: TurfUpdateOneWithoutMemberMembershipsNestedInput
+    attendances?: AttendanceUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateWithoutMembershipPlanInput = {
@@ -74234,11 +75026,17 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutMemberMembershipNestedInput
   }
 
   export type MemberMembershipUncheckedUpdateManyWithoutMembershipPlanInput = {
@@ -74247,6 +75045,11 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    billNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipType?: StringFieldUpdateOperationsInput | string
+    totalHours?: NullableIntFieldUpdateOperationsInput | number | null
+    usedHours?: IntFieldUpdateOperationsInput | number
+    amountPaid?: NullableFloatFieldUpdateOperationsInput | number | null
     turfId?: NullableStringFieldUpdateOperationsInput | string | null
     timeSlot?: NullableStringFieldUpdateOperationsInput | string | null
     allowedDays?: NullableStringFieldUpdateOperationsInput | string | null
@@ -74262,6 +75065,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     member?: MemberUpdateOneRequiredWithoutAttendancesNestedInput
     sport?: SportUpdateOneWithoutAttendancesNestedInput
+    memberMembership?: MemberMembershipUpdateOneWithoutAttendancesNestedInput
   }
 
   export type AttendanceUncheckedUpdateWithoutMembershipPlanInput = {
@@ -74270,6 +75074,7 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -74280,6 +75085,51 @@ export namespace Prisma {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
     sportId?: NullableStringFieldUpdateOperationsInput | string | null
+    memberMembershipId?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceCreateManyMemberMembershipInput = {
+    id?: string
+    memberId: string
+    date?: Date | string
+    status?: string
+    sportId?: string | null
+    membershipPlanId?: string | null
+    notes?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceUpdateWithoutMemberMembershipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    member?: MemberUpdateOneRequiredWithoutAttendancesNestedInput
+    sport?: SportUpdateOneWithoutAttendancesNestedInput
+    membershipPlan?: MembershipPlanUpdateOneWithoutAttendancesNestedInput
+  }
+
+  export type AttendanceUncheckedUpdateWithoutMemberMembershipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    sportId?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceUncheckedUpdateManyWithoutMemberMembershipInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    memberId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    sportId?: NullableStringFieldUpdateOperationsInput | string | null
+    membershipPlanId?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

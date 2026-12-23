@@ -105,6 +105,7 @@ model Sport {
   openTime               String? // e.g., "06:00"
   closeTime              String? // e.g., "23:00"
   slotDurationMinutes    Int              @default(60)
+  allowInvitations       Boolean          @default(true)
   turfs                  TurfSport[]
   membershipPlans        MembershipPlan[]
   attendances            Attendance[]
@@ -154,6 +155,8 @@ model MembershipPlan {
   name                   String
   sportId                String
   sport                  Sport              @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  planType               String             @default("STANDARD") // STANDARD, HOURLY
+  totalHours             Int? // Check-ins/hours allowed for HOURLY plans
   durationInDays         Int
   price                  Float
   slotsPerDay            Int                @default(1)
@@ -165,6 +168,8 @@ model MembershipPlan {
   attendances            Attendance[]
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
+
+  @@index([planType])
 }
 
 model MemberMembership {
@@ -177,34 +182,46 @@ model MemberMembership {
   endDate          DateTime
   status           String         @default("ACTIVE") // ACTIVE, EXPIRED, CANCELLED
 
+  billNumber     String? // Staff billing / receipt reference for all memberships
+  membershipType String  @default("STANDARD") // STANDARD, HOURLY
+  totalHours     Int? // Total check-ins/hours allocated for HOURLY assignments
+  usedHours      Int     @default(0) // Atomic counter incremented per check-in
+  amountPaid     Float? // Actual amount collected/assigned (defaults to plan.price)
+
   turfId      String?
-  turf        Turf?   @relation(fields: [turfId], references: [id], onDelete: SetNull)
+  turf        Turf?        @relation(fields: [turfId], references: [id], onDelete: SetNull)
   timeSlot    String?
   allowedDays String? // Comma-separated day indices, e.g. "0,6" for Sun,Sat
+  attendances Attendance[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([endDate])
   @@index([status])
+  @@index([billNumber])
+  @@index([membershipType])
 }
 
 model Attendance {
-  id               String          @id @default(cuid())
-  memberId         String
-  member           Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  date             DateTime        @default(now())
-  status           String          @default("PRESENT")
-  sportId          String? // Optional: what sport they played
-  sport            Sport?          @relation(fields: [sportId], references: [id], onDelete: Cascade)
-  membershipPlanId String?
-  membershipPlan   MembershipPlan? @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
-  notes            String?
-  createdAt        DateTime        @default(now())
+  id                 String            @id @default(cuid())
+  memberId           String
+  member             Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  date               DateTime          @default(now())
+  status             String            @default("PRESENT")
+  sportId            String? // Optional: what sport they played
+  sport              Sport?            @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  membershipPlanId   String?
+  membershipPlan     MembershipPlan?   @relation(fields: [membershipPlanId], references: [id], onDelete: Cascade)
+  memberMembershipId String?
+  memberMembership   MemberMembership? @relation(fields: [memberMembershipId], references: [id], onDelete: SetNull)
+  notes              String?
+  createdAt          DateTime          @default(now())
 
   @@index([date])
   @@index([memberId, date])
   @@index([createdAt])
+  @@index([memberMembershipId])
 }
 
 model Booking {

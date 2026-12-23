@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { formatIST, todayIST } from "@/core/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import { fetchMembershipReports } from "@/modules/reports/reports.action";
@@ -24,6 +24,11 @@ interface MembershipRecord {
   startDate: string | Date;
   endDate: string | Date;
   status: string;
+  billNumber?: string | null;
+  membershipType?: string;
+  totalHours?: number | null;
+  usedHours?: number;
+  amountPaid?: number | null;
   member: {
     name: string;
     mobile: string;
@@ -42,6 +47,8 @@ export default function MembershipReportClient() {
   const today = todayIST();
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
+  const [typeFilter, setTypeFilter] = useState<"ALL" | "STANDARD" | "HOURLY">("ALL");
+  const [billSearch, setBillSearch] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [memberships, setMemberships] = useState<MembershipRecord[]>([]);
@@ -53,7 +60,7 @@ export default function MembershipReportClient() {
       const data = await fetchMembershipReports(startDate, endDate);
       setMemberships(data);
       setHasSearched(true);
-    } catch (err) {
+    } catch {
       showAlert(
         "Data Error",
         "Failed to fetch membership data from the server. Please try again.",
@@ -62,6 +69,22 @@ export default function MembershipReportClient() {
     }
     setLoading(false);
   };
+
+  const filteredMemberships = useMemo(() => {
+    return memberships.filter((m) => {
+      const isHourly = m.membershipType === "HOURLY" || m.totalHours != null;
+      if (typeFilter === "HOURLY" && !isHourly) return false;
+      if (typeFilter === "STANDARD" && isHourly) return false;
+      if (billSearch.trim()) {
+        const q = billSearch.trim().toLowerCase();
+        const matchesBill = String(m.billNumber || "").toLowerCase().includes(q);
+        const matchesMember =
+          m.member.name.toLowerCase().includes(q) || m.member.mobile.includes(q);
+        if (!matchesBill && !matchesMember) return false;
+      }
+      return true;
+    });
+  }, [memberships, typeFilter, billSearch]);
 
   const calculateStats = (m: MembershipRecord) => {
     const periodStart = startOfDay(new Date(startDate));
@@ -122,55 +145,88 @@ export default function MembershipReportClient() {
       },
     },
     {
+      key: "billNumber",
+      header: "Bill #",
+      render: (m) =>
+        m.billNumber ? (
+          <Badge variant="neutral" size="sm" className="font-mono">
+            {m.billNumber}
+          </Badge>
+        ) : (
+          <span className="text-sv-text-muted text-xs">—</span>
+        ),
+    },
+    {
       key: "membershipPlan",
       header: "Membership Plan",
-      render: (m) => (
-        <div>
-          <div className="text-sv-text font-medium text-sm">
-            {m.membershipPlan.name}
+      render: (m) => {
+        const isHourly = m.membershipType === "HOURLY" || m.totalHours != null;
+        return (
+          <div>
+            <div className="text-sv-text font-medium text-sm flex items-center gap-2">
+              <span>{m.membershipPlan.name}</span>
+              {isHourly && (
+                <Badge variant="warning" size="sm">
+                  Hourly
+                </Badge>
+              )}
+            </div>
+            <div className="text-sv-text-muted text-xs mt-0.5 font-mono">
+              {formatIST(new Date(m.startDate), "MMM d, yy")} -{" "}
+              {formatIST(new Date(m.endDate), "MMM d, yy")}
+            </div>
           </div>
-          <div className="text-sv-text-muted text-xs mt-0.5 font-mono">
-            {formatIST(new Date(m.startDate), "MMM d, yy")} -{" "}
-            {formatIST(new Date(m.endDate), "MMM d, yy")}
-          </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       key: "status",
       header: "Status",
       render: (m) => {
-        const isActive =
-          m.status === "ACTIVE" && new Date(m.endDate) >= new Date();
+        const isHourly = m.membershipType === "HOURLY" || m.totalHours != null;
+        const isExhausted = isHourly && (m.usedHours || 0) >= (m.totalHours ?? 0);
+        const isActive = m.status === "ACTIVE" && new Date(m.endDate) >= new Date() && !isExhausted;
         return (
           <Badge variant={isActive ? "success" : "error"} size="sm">
-            {isActive ? "Active" : "Expired"}
+            {isExhausted ? "Exhausted" : isActive ? "Active" : "Expired"}
           </Badge>
         );
       },
     },
     {
       key: "stats",
-      header: "Check-ins (In Period)",
+      header: "Usage",
       render: (m) => {
+        const isHourly = m.membershipType === "HOURLY" || m.totalHours != null;
+        if (isHourly) {
+          const total = m.totalHours ?? 0;
+          const used = m.usedHours || 0;
+          const remaining = Math.max(0, total - used);
+          return (
+            <div className="flex items-center gap-4 text-xs">
+              <div className="flex flex-col items-center">
+                <span className="text-sv-text-muted text-[10px] font-medium">Used</span>
+                <span className="text-sv-text font-bold text-sm">{used}/{total}</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-sv-text-muted text-[10px] font-medium">Left</span>
+                <span className={`font-bold text-sm ${remaining <= 0 ? "text-sv-status-error" : "text-sv-status-success"}`}>
+                  {remaining} hrs
+                </span>
+              </div>
+            </div>
+          );
+        }
         const stats = calculateStats(m);
         return (
           <div className="flex items-center gap-4 text-xs">
             <div className="flex flex-col items-center">
-              <span className="text-sv-text-muted text-[10px] uppercase font-bold tracking-wider">
-                Attended
-              </span>
-              <span className="text-sv-status-success font-bold text-sm">
-                {stats.attended}
-              </span>
+              <span className="text-sv-text-muted text-[10px] font-medium">Attended</span>
+              <span className="text-sv-status-success font-bold text-sm">{stats.attended}</span>
             </div>
             <div className="flex flex-col items-center">
-              <span className="text-sv-text-muted text-[10px] uppercase font-bold tracking-wider">
-                Skipped
-              </span>
-              <span className="text-sv-status-error font-bold text-sm">
-                {stats.missed}
-              </span>
+              <span className="text-sv-text-muted text-[10px] font-medium">Skipped</span>
+              <span className="text-sv-status-error font-bold text-sm">{stats.missed}</span>
             </div>
           </div>
         );
@@ -182,16 +238,11 @@ export default function MembershipReportClient() {
     <div className="space-y-6 pb-20 font-sans">
       <PageHeader
         title="Membership Reports"
-        subtitle="View enrolled users, attendance metrics, and renewed statuses."
-        breadcrumbs={[
-          { label: "Dashboard", href: "/" },
-          { label: "Reports", href: "/reports/revenue" },
-          { label: "Memberships" },
-        ]}
+        subtitle="View enrolled standard and hourly memberships, bill numbers, and usage metrics."
       />
 
       <Card variant="default">
-        <CardContent className="p-6">
+        <CardContent className="p-6 space-y-4">
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1 w-full">
               <Input
@@ -220,6 +271,32 @@ export default function MembershipReportClient() {
               Generate
             </Button>
           </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-sv-border-subtle">
+            <div className="inline-flex p-1 bg-sv-bg border border-sv-border rounded-sv-sm gap-1">
+              {(["ALL", "STANDARD", "HOURLY"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setTypeFilter(tab)}
+                  className={`px-3 py-1.5 rounded-sv-xs text-xs font-semibold cursor-pointer transition-colors ${
+                    typeFilter === tab
+                      ? "bg-sv-brand text-white"
+                      : "text-sv-text-muted hover:text-sv-text"
+                  }`}
+                >
+                  {tab === "ALL" ? "All" : tab === "STANDARD" ? "Standard" : "Hourly"}
+                </button>
+              ))}
+            </div>
+            <div className="w-full sm:w-64">
+              <Input
+                placeholder="Search bill #, name, or mobile..."
+                value={billSearch}
+                onChange={(e) => setBillSearch(e.target.value)}
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -230,17 +307,17 @@ export default function MembershipReportClient() {
               <FiLayers className="text-sv-brand" /> Membership Results
             </h3>
             <Badge variant="brand" size="sm">
-              {memberships.length} RECORDS FOUND
+              {filteredMemberships.length} records found
             </Badge>
           </div>
 
           <DataTable<MembershipRecord>
             columns={columns}
-            data={memberships}
+            data={filteredMemberships}
             keyExtractor={(m) => m.id}
             onRowClick={(m) => router.push(`/reports/memberships/${m.id}`)}
             emptyTitle="No memberships found"
-            emptyMessage="No memberships were active during this date range."
+            emptyMessage="No memberships matched your filters for this date range."
           />
         </div>
       )}

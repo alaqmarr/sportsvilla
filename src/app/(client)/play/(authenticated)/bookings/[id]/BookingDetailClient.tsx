@@ -448,7 +448,7 @@ export function BookingDetailClient({ initialBooking, cancellationLimitHours, al
             </div>
 
             {/* Invite Section */}
-            {(booking.visibility === 'OPEN' || booking.visibility === 'INVITE_ONLY') && booking.inviteCode && (
+            {(booking.visibility === 'OPEN' || booking.visibility === 'INVITE_ONLY') && booking.inviteCode && booking.sport?.allowInvitations !== false && (
               <div className="bg-white rounded-2xl shadow-sm border border-[var(--play-border)] p-5 text-center">
                 <p className="text-sm text-[var(--play-text-muted)] font-medium mb-3">Invite friends to join this game</p>
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 flex justify-between items-center mb-3">
@@ -503,21 +503,23 @@ export function BookingDetailClient({ initialBooking, cancellationLimitHours, al
                     {isPaying ? 'Processing Payment...' : `Pay Remaining ₹${amountDue}`}
                   </button>
                 )}
-                <button
-                  onClick={handleToggleHost}
-                  disabled={isTogglingHost}
-                  className={`w-full py-4 px-4 font-bold rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 ${
-                    booking.visibility === 'OPEN' 
-                      ? 'bg-amber-100 text-amber-700 border border-amber-200 hover:bg-amber-200' 
-                      : 'bg-[var(--play-text)] text-white hover:bg-black'
-                  }`}
-                >
-                  {booking.visibility === 'OPEN' ? (
-                    <><Users className="w-5 h-5" /> Stop Hosting Game</>
-                  ) : (
-                    <><UserPlus className="w-5 h-5" /> Host Game (Find Players)</>
-                  )}
-                </button>
+                {booking.sport?.allowInvitations !== false && (
+                  <button
+                    onClick={handleToggleHost}
+                    disabled={isTogglingHost}
+                    className={`w-full py-4 px-4 font-bold rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 ${
+                      booking.visibility === 'OPEN' 
+                        ? 'bg-amber-100 text-amber-700 border border-amber-200 hover:bg-amber-200' 
+                        : 'bg-[var(--play-text)] text-white hover:bg-black'
+                    }`}
+                  >
+                    {booking.visibility === 'OPEN' ? (
+                      <><Users className="w-5 h-5" /> Stop Hosting Game</>
+                    ) : (
+                      <><UserPlus className="w-5 h-5" /> Host Game (Find Players)</>
+                    )}
+                  </button>
+                )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
