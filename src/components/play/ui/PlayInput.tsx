@@ -50,7 +50,7 @@ export const PlayInput = React.forwardRef<HTMLInputElement, PlayInputProps>(
             ref={ref}
             id={inputId}
             disabled={disabled}
-            className={`w-full font-play text-sm text-play-text bg-play-surface border rounded-play-md h-11 transition-all outline-none
+            className={`w-full font-play text-sm text-play-text bg-play-surface border rounded-play-md h-11 transition-colors focus-visible:outline-none
               placeholder:text-play-text-muted
               ${leftIcon ? 'pl-10' : 'pl-3.5'}
               ${rightIcon ? 'pr-10' : 'pr-3.5'}

@@ -1,29 +1,39 @@
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 import { prisma } from "@/core/database/prisma";
 import MembersClient from "./MembersClient";
 
 export default async function MembersPage() {
-  const [members, plans, turfs] = await Promise.all([
+  const [members, plans, turfs, sports] = await Promise.all([
     prisma.member.findMany({
       include: {
         memberships: {
-          include: { 
+          include: {
             membershipPlan: { include: { sport: true } },
-            turf: true 
-          }
-        }
+            turf: true,
+          },
+        },
       },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
     }),
     prisma.membershipPlan.findMany({
       include: { sport: true },
-      orderBy: { name: "asc" }
+      orderBy: { name: "asc" },
     }),
     prisma.turf.findMany({
       include: { sports: true },
-      orderBy: { name: "asc" }
-    })
+      orderBy: { name: "asc" },
+    }),
+    prisma.sport.findMany({
+      orderBy: { name: "asc" },
+    }),
   ]);
-  
-  return <MembersClient initialMembers={members} plans={plans} turfs={turfs} />;
+
+  return (
+    <MembersClient
+      initialMembers={members}
+      plans={plans}
+      turfs={turfs}
+      sports={sports}
+    />
+  );
 }

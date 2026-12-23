@@ -182,7 +182,7 @@ export default function BackupsClient() {
             <>
               <FiXCircle className="text-5xl text-sv-error-text mb-2" />
               <h3 className="text-lg font-bold text-sv-text">Backup Failed</h3>
-              <p className="text-sm text-sv-error-text px-4 bg-sv-error-bg p-3 rounded-sv-md border border-sv-error-border mt-2 w-full text-left">
+              <p className="text-sm text-sv-error-text px-4 bg-sv-error-subtle p-3 rounded-sv-md border border-sv-error-border mt-2 w-full text-left">
                 {backupMessage}
               </p>
               <div className="pt-4 w-full">

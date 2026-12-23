@@ -58,7 +58,7 @@ export function RecentBookingsClient({ data }: { data: RecentBookingRow[] }) {
       key: "time",
       header: "Schedule",
       render: (row) => (
-        <span className="text-xs font-mono text-sv-text-secondary whitespace-nowrap">
+        <span className="text-xs font-mono tabular-nums text-sv-text-secondary whitespace-nowrap">
           {formatIST(new Date(row.startTime), "dd MMM, hh:mm a")}
         </span>
       ),
@@ -68,7 +68,7 @@ export function RecentBookingsClient({ data }: { data: RecentBookingRow[] }) {
       header: "Amount",
       align: "right",
       render: (row) => (
-        <span className="font-mono font-bold text-sv-text">
+        <span className="font-mono tabular-nums font-bold text-sv-text">
           ₹{row.price.toLocaleString("en-IN")}
         </span>
       ),
@@ -111,6 +111,7 @@ export function RecentBookingsClient({ data }: { data: RecentBookingRow[] }) {
       columns={bookingColumns}
       data={data}
       keyExtractor={(b) => b.id}
+      borderless
       emptyTitle="No recent bookings"
       emptyMessage="No bookings have been made recently. Create a new booking to get started."
     />

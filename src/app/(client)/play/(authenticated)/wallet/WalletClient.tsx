@@ -45,7 +45,7 @@ export function WalletClient({ profile, transactions }: { profile: any; transact
   const filterOptions = ['All', 'Credits', 'Debits'];
 
   return (
-    <div className="text-play-text font-play pb-32 min-h-screen bg-play-bg space-y-6 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-4">
+    <div className="text-play-text font-play pb-8 space-y-6 w-full">
       {/* Header */}
       <div className="bg-play-surface px-5 py-4 rounded-play-xl border border-play-border shadow-play-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -84,7 +84,7 @@ export function WalletClient({ profile, transactions }: { profile: any; transact
                 <span className="text-xs text-emerald-100 font-semibold">1 Credit = ₹1.00</span>
               </div>
 
-              <div className="text-4xl sm:text-5xl font-black tracking-tight mb-2">
+              <div className="text-4xl sm:text-5xl font-black tracking-tight tabular-nums mb-2">
                 ₹{inr}
               </div>
               <p className="text-xs sm:text-sm text-emerald-100">

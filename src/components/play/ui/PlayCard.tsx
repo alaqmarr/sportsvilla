@@ -11,8 +11,8 @@ export interface PlayCardProps extends React.HTMLAttributes<HTMLDivElement> {
 const variantStyles: Record<NonNullable<PlayCardProps['variant']>, string> = {
   default: 'bg-play-surface border border-play-border rounded-play-xl shadow-play-sm',
   elevated: 'bg-play-surface border border-play-border rounded-play-xl shadow-play-md',
-  interactive: 'bg-play-surface border border-play-border rounded-play-xl shadow-play-sm hover:shadow-play-md hover:border-play-brand/40 transition-all cursor-pointer',
-  accent: 'bg-play-surface border-2 border-play-brand/30 rounded-play-xl shadow-play-sm hover:border-play-brand transition-all',
+  interactive: 'bg-play-surface border border-play-border rounded-play-xl shadow-play-sm hover:shadow-play-md hover:border-play-brand/40 transition-[border-color,box-shadow] cursor-pointer',
+  accent: 'bg-play-surface border-2 border-play-brand/30 rounded-play-xl shadow-play-sm hover:border-play-brand transition-colors',
 };
 
 const paddingStyles: Record<NonNullable<PlayCardProps['padding']>, string> = {

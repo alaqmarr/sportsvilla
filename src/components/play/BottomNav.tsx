@@ -18,7 +18,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-play-surface/95 backdrop-blur-md border-t border-play-border shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-play-surface/95 backdrop-blur-md border-t border-play-border shadow-[0_-4px_12px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Mobile Navigation"
     >
       <div className="flex items-center justify-around h-16 px-2">
@@ -33,11 +33,11 @@ export function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative -mt-6 group flex flex-col items-center focus:outline-none"
+                className="relative -mt-6 group flex flex-col items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand focus-visible:ring-offset-2"
                 aria-label="Book Court"
               >
                 <div
-                  className={`w-14 h-14 rounded-full bg-play-brand hover:bg-play-brand-dark text-white shadow-play-lg flex items-center justify-center ring-4 ring-play-surface active:scale-95 transition-all duration-150 ${
+                  className={`w-14 h-14 rounded-full bg-play-brand hover:bg-play-brand-dark text-white shadow-play-lg flex items-center justify-center ring-4 ring-play-surface active:scale-95 transition-[background-color,transform] duration-150 ${
                     isActive ? 'ring-play-brand/20 bg-play-brand-dark' : ''
                   }`}
                 >

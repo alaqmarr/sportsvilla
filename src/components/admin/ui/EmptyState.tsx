@@ -18,7 +18,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`border border-dashed border-sv-border bg-sv-surface/40 rounded-sv-lg p-8 sm:p-12 text-center flex flex-col items-center justify-center transition-all ${className}`}
+      className={`border border-dashed border-sv-border bg-sv-surface/40 rounded-sv-lg p-8 sm:p-12 text-center flex flex-col items-center justify-center transition-colors ${className}`}
     >
       <div className="w-14 h-14 rounded-sv-md bg-sv-surface-raised border border-sv-border text-sv-text-muted flex items-center justify-center text-2xl mb-4 shadow-sv-sm">
         {icon || <FiInbox />}

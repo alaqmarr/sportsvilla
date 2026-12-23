@@ -51,12 +51,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             disabled={disabled}
             required={required}
-            className={`w-full bg-sv-bg border text-sv-text placeholder:text-sv-text-muted text-sm rounded-sv-sm transition-colors duration-sv-fast outline-none ${
+            className={`w-full bg-sv-bg border text-sv-text placeholder:text-sv-text-muted text-sm rounded-sv-sm transition-colors duration-sv-fast focus-visible:outline-none ${
+              props.type === "date" || props.type === "time" || props.type === "datetime-local"
+                ? "[color-scheme:dark]"
+                : ""
+            } ${
               leftIcon ? "pl-9" : "pl-3.5"
             } ${rightIcon ? "pr-9" : "pr-3.5"} py-2 ${
               error
-                ? "border-sv-error-border focus:border-sv-status-error focus:ring-1 focus:ring-sv-status-error"
-                : "border-sv-border focus:border-sv-brand focus:ring-1 focus:ring-sv-brand"
+                ? "border-sv-error-border focus:border-sv-status-error focus-visible:ring-2 focus-visible:ring-sv-status-error"
+                : "border-sv-border focus:border-sv-brand focus-visible:ring-2 focus-visible:ring-sv-brand"
             } ${
               disabled
                 ? "opacity-50 cursor-not-allowed bg-sv-surface-raised"

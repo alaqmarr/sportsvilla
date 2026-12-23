@@ -32,7 +32,7 @@ const variantStyles: Record<PlayButtonVariant, string> = {
   outline: 'bg-transparent border border-play-brand text-play-brand hover:bg-play-brand/10 font-semibold focus-visible:ring-2 focus-visible:ring-play-brand',
   ghost: 'bg-transparent hover:bg-play-surface-hover text-play-text font-medium focus-visible:ring-2 focus-visible:ring-play-border',
   danger: 'bg-play-error hover:bg-play-error/90 text-white font-semibold shadow-sm focus-visible:ring-2 focus-visible:ring-play-error focus-visible:ring-offset-2',
-  athletic: 'bg-gradient-to-r from-play-brand to-play-brand-dark hover:brightness-105 text-white font-bold shadow-play-md active:scale-[0.98]',
+  athletic: 'bg-gradient-to-r from-play-brand to-play-brand-dark hover:brightness-105 text-white font-bold shadow-play-md active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-play-brand focus-visible:ring-offset-2',
 };
 
 const sizeStyles: Record<PlayButtonSize, string> = {
@@ -65,7 +65,7 @@ export const PlayButton = React.forwardRef<HTMLButtonElement, PlayButtonProps>(
       <button
         ref={ref}
         disabled={isDisabled}
-        className={`inline-flex items-center justify-center font-play transition-all duration-100 select-none outline-none
+        className={`inline-flex items-center justify-center font-play transition-[background-color,border-color,color,transform,opacity] duration-150 select-none focus-visible:outline-none
           active:scale-[0.98]
           ${variantStyles[variant]}
           ${sizeStyles[size]}

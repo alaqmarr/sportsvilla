@@ -14,7 +14,7 @@ export default function PlayRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="font-play antialiased bg-play-bg text-play-text min-h-screen">
+    <div className="play-theme font-play antialiased bg-play-bg text-play-text min-h-dvh">
       <PlayAuthProvider>
         {children}
         <Toaster

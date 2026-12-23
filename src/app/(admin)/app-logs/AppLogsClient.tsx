@@ -78,7 +78,7 @@ export default function AppLogsClient() {
             Loading logs...
           </div>
         ) : logs.length === 0 ? (
-          <div className="p-10 text-center text-sv-text-muted bg-sv-surface-raised rounded-sv-md border border-[#2a2d3e] border-dashed border-sv-border border-[#2a2d3e]">
+          <div className="p-10 text-center text-sv-text-muted bg-sv-surface-raised rounded-sv-md border border-dashed border-sv-border">
             No logs found in app.log.
           </div>
         ) : (

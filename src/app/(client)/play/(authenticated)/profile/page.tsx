@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import { usePlayAuth } from '@/components/play/PlayAuthProvider';
-import { User, Edit2, LogOut, Activity, Users, Mail, Phone, Calendar, X } from 'lucide-react';
+import { PlayModal } from '@/components/play/ui/PlayModal';
+import { User, Edit2, LogOut, Activity, Users, Mail, Phone, Calendar } from 'lucide-react';
 
 const fetcher = (url: string) => fetch(url).then(r => r.json());
 
@@ -161,54 +162,51 @@ export default function ProfilePage() {
       </button>
 
       {/* Edit Modal */}
-      {isEditing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-[var(--play-surface)] w-full max-w-md rounded-[var(--play-radius-lg)] shadow-xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--play-border)]">
-              <h3 className="text-lg font-bold font-outfit">Edit Profile</h3>
-              <button onClick={() => setIsEditing(false)} className="text-[var(--play-text-muted)] hover:text-[var(--play-text)]">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-[var(--play-text-muted)] mb-1">Email Address</label>
-                <input 
-                  type="email" 
-                  value={editEmail}
-                  onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full bg-[var(--play-bg)] border border-[var(--play-border)] rounded-[var(--play-radius-md)] px-4 py-2.5 focus:outline-none focus:border-[var(--play-brand)]"
-                  placeholder="Enter email"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[var(--play-text-muted)] mb-1">Date of Birth</label>
-                <input 
-                  type="date" 
-                  value={editDob}
-                  onChange={(e) => setEditDob(e.target.value)}
-                  className="w-full bg-[var(--play-bg)] border border-[var(--play-border)] rounded-[var(--play-radius-md)] px-4 py-2.5 focus:outline-none focus:border-[var(--play-brand)]"
-                />
-              </div>
-            </div>
-            <div className="p-4 border-t border-[var(--play-border)] flex justify-end gap-2">
-              <button 
-                onClick={() => setIsEditing(false)}
-                className="px-4 py-2 font-medium text-[var(--play-text-muted)] hover:bg-[var(--play-bg)] rounded-[var(--play-radius-md)] transition-colors"
-              >
-                Cancel
-              </button>
-              <button 
-                onClick={handleSaveProfile}
-                disabled={isSaving}
-                className="px-4 py-2 font-medium text-white bg-[var(--play-brand)] hover:bg-[var(--play-brand-dark)] rounded-[var(--play-radius-md)] transition-colors disabled:opacity-50"
-              >
-                {isSaving ? 'Saving...' : 'Save Changes'}
-              </button>
-            </div>
+      <PlayModal
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+        title="Edit Profile"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-play-text-secondary mb-1.5">Email Address</label>
+            <input
+              type="email"
+              value={editEmail}
+              onChange={(e) => setEditEmail(e.target.value)}
+              className="w-full bg-play-bg border border-play-border rounded-play-md px-4 py-2.5 text-play-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand"
+              placeholder="Enter email"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-play-text-secondary mb-1.5">Date of Birth</label>
+            <input
+              type="date"
+              value={editDob}
+              onChange={(e) => setEditDob(e.target.value)}
+              className="w-full bg-play-bg border border-play-border rounded-play-md px-4 py-2.5 text-play-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-4 border-t border-play-border">
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              className="px-4 py-2 font-medium text-play-text-secondary hover:bg-play-surface-hover rounded-play-md transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveProfile}
+              disabled={isSaving}
+              className="px-5 py-2 font-semibold text-white bg-play-brand hover:bg-play-brand-dark rounded-play-md transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </button>
           </div>
         </div>
-      )}
+      </PlayModal>
     </div>
   );
 }

@@ -64,7 +64,7 @@ export function Navbar() {
           <div className="flex items-center shrink-0">
             <Link
               href="/play/dashboard"
-              className="flex items-center gap-2 group focus:outline-none"
+              className="flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand rounded-md"
               aria-label="SportsVilla Home"
             >
               <img
@@ -75,9 +75,9 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Desktop Navigation Links (>=768px) */}
+          {/* Center: Desktop Navigation Links (>=1024px to prevent tablet crowding) */}
           <nav
-            className="hidden md:flex items-center space-x-1 lg:space-x-2"
+            className="hidden lg:flex items-center space-x-1 xl:space-x-2"
             aria-label="Desktop Navigation"
           >
             {desktopNavItems.map((item) => {
@@ -90,7 +90,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-3 py-1.5 rounded-play-md font-play text-sm font-medium transition-all duration-150 ${
+                  className={`relative px-2.5 xl:px-3 py-1.5 rounded-play-md font-play text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand ${
                     isActive
                       ? 'text-play-brand font-semibold bg-play-surface-subtle shadow-sm'
                       : 'text-play-text-secondary hover:text-play-text hover:bg-play-surface-hover'
@@ -114,7 +114,7 @@ export function Navbar() {
               title="View wallet & add funds"
             >
               <Wallet className="w-4 h-4 text-play-brand group-hover:scale-110 transition-transform" />
-              <span>₹{member?.walletBalance ?? 0}</span>
+              <span className="tabular-nums">₹{member?.walletBalance ?? 0}</span>
               <PlusCircle className="w-3.5 h-3.5 text-play-brand/70 hover:text-play-brand" />
             </Link>
 
@@ -123,7 +123,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setIsProfileOpen((prev) => !prev)}
-                className="flex items-center gap-1 p-0.5 rounded-full hover:ring-2 hover:ring-play-brand/30 transition-all focus:outline-none"
+                className="flex items-center gap-1 p-0.5 rounded-full hover:ring-2 hover:ring-play-brand/30 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-play-brand"
                 aria-expanded={isProfileOpen}
                 aria-label="User Profile Menu"
               >
@@ -138,7 +138,7 @@ export function Navbar() {
 
               {/* Dropdown Menu */}
               {isProfileOpen && (
-                <div className="absolute right-0 top-12 z-50 w-64 rounded-play-xl bg-play-surface p-2 shadow-play-xl border border-play-border animate-in fade-in-50 zoom-in-95 duration-100">
+                <div className="absolute right-0 top-12 z-50 w-64 rounded-play-xl bg-play-surface p-2 shadow-play-xl border border-play-border sv-modal-panel">
                   <div className="px-3 py-2.5 border-b border-play-border">
                     <p className="font-play text-sm font-bold text-play-text truncate">
                       {member?.name || 'Player'}

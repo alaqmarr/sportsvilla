@@ -133,7 +133,7 @@ export default async function DashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-play-text tracking-tight">
-                Welcome back, {member.name || 'Player'}! 👋
+                Welcome back, {member.name || 'Player'}
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-play-text-muted mt-0.5">

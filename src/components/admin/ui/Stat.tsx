@@ -70,21 +70,21 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
     return (
       <div
         ref={ref}
-        className={`bg-sv-surface border border-sv-border rounded-sv-lg p-5 sm:p-6 relative overflow-hidden shadow-sv-sm transition-all duration-sv-normal hover:shadow-sv-md hover:border-sv-border-focus group ${className}`}
+        className={`bg-sv-surface border border-sv-border rounded-sv-lg p-5 sm:p-6 relative overflow-hidden shadow-sv-sm transition-[border-color,box-shadow] duration-sv-normal hover:shadow-sv-md hover:border-sv-border-focus group ${className}`}
         {...props}
       >
         {/* Ambient background glow */}
         <div
-          className={`absolute -right-6 -top-6 w-28 h-28 rounded-full blur-2xl transition-all duration-sv-slow group-hover:scale-125 ${config.glowBg}`}
+          className={`absolute -right-6 -top-6 w-28 h-28 rounded-full blur-2xl transition-transform duration-sv-slow group-hover:scale-125 ${config.glowBg}`}
           aria-hidden="true"
         />
 
         <div className="relative z-10 flex items-start justify-between gap-4">
           <div className="space-y-1 min-w-0 flex-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sv-text-muted truncate block">
+            <span className="text-xs font-semibold text-sv-text-secondary truncate block">
               {label}
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-sv-text font-sans tracking-tight truncate">
+            <div className="text-2xl sm:text-3xl font-extrabold text-sv-text font-sans tracking-tight tabular-nums truncate">
               {value}
             </div>
           </div>
@@ -103,7 +103,7 @@ export const Stat = forwardRef<HTMLDivElement, StatProps>(
             {trend && (
               <div className="flex items-center gap-1.5 font-medium">
                 <span
-                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sv-xs font-semibold text-[11px] ${
+                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sv-xs font-semibold text-[11px] tabular-nums ${
                     trend.direction === "up"
                       ? "bg-sv-success-subtle text-sv-success-text border border-sv-success-border"
                       : trend.direction === "down"

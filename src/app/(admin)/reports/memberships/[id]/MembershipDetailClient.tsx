@@ -271,8 +271,8 @@ export default function MembershipDetailClient({ id }: { id: string }) {
                         : missedDay
                         ? "bg-sv-error-subtle border-sv-error-border border-[#2a2d3e] text-sv-error-text"
                         : isFuture
-                        ? "bg-sv-surface border-sv-border border-[#2a2d3e] opacity-50"
-                        : "bg-sv-surface-raised border-sv-border border-[#2a2d3e]"
+                        ? "bg-sv-surface border-sv-border opacity-50"
+                        : "bg-sv-surface-raised border-sv-border"
                     }`}
                   >
                     <div
@@ -293,7 +293,7 @@ export default function MembershipDetailClient({ id }: { id: string }) {
                         dayAttendances.map((a: any) => (
                           <div
                             key={a.id}
-                            className="text-[10px] leading-tight flex flex-col gap-0.5 mb-1 bg-sv-status-success/15 px-2 py-1.5 rounded-sv-xs border border-[#2a2d3e] border-sv-status-success/30"
+                            className="text-[10px] leading-tight flex flex-col gap-0.5 mb-1 bg-sv-status-success/15 px-2 py-1.5 rounded-sv-xs border border-sv-status-success/30"
                             title={formatIST(new Date(a.date), "h:mm a")}
                           >
                             <span className="font-bold text-sv-text flex items-center gap-1">

@@ -57,7 +57,7 @@ function EntryForm() {
                 required
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                className="w-full bg-[#0f1117] border border-[#2a2d3e] rounded-lg pl-12 pr-4 py-3.5 text-white placeholder-gray-600 focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20 focus:outline-none text-base font-semibold tracking-wide transition-all"
+                className="w-full bg-[#0f1117] border border-[#2a2d3e] rounded-lg pl-12 pr-4 py-3.5 text-white placeholder:text-sv-text-muted focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20 focus:outline-none text-base font-semibold tracking-wide transition-all"
                 placeholder="9876543210"
               />
             </div>

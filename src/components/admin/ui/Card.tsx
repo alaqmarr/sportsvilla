@@ -38,7 +38,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
-        className={`rounded-sv-lg transition-all duration-sv-normal ${
+        className={`rounded-sv-lg transition-[border-color,box-shadow,transform] duration-sv-normal ${
           variantStyles[variant]
         } ${paddingStyles[padding]} ${
           hoverEffect

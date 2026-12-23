@@ -52,10 +52,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             disabled={disabled}
             required={required}
-            className={`w-full appearance-none bg-sv-bg border text-sv-text text-sm rounded-sv-sm pl-3.5 pr-10 py-2 transition-colors duration-sv-fast outline-none cursor-pointer ${
+            className={`w-full appearance-none bg-sv-bg border text-sv-text text-sm rounded-sv-sm pl-3.5 pr-10 py-2 [color-scheme:dark] transition-colors duration-sv-fast focus-visible:outline-none cursor-pointer ${
               error
-                ? "border-sv-error-border focus:border-sv-status-error focus:ring-1 focus:ring-sv-status-error"
-                : "border-sv-border focus:border-sv-brand focus:ring-1 focus:ring-sv-brand"
+                ? "border-sv-error-border focus:border-sv-status-error focus-visible:ring-2 focus-visible:ring-sv-status-error"
+                : "border-sv-border focus:border-sv-brand focus-visible:ring-2 focus-visible:ring-sv-brand"
             } ${
               disabled
                 ? "opacity-50 cursor-not-allowed bg-sv-surface-raised"

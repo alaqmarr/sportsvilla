@@ -21,15 +21,15 @@ export interface ButtonProps
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-sv-brand hover:bg-sv-brand-hover text-sv-brand-foreground shadow-sv-sm font-semibold border border-transparent focus:ring-2 focus:ring-sv-brand/40",
+    "bg-sv-brand hover:bg-sv-brand-hover text-sv-brand-foreground shadow-sv-sm font-semibold border border-transparent focus-visible:ring-2 focus-visible:ring-sv-brand/60",
   secondary:
-    "bg-sv-surface-raised hover:bg-sv-surface-hover text-sv-text border border-sv-border shadow-sv-sm font-medium focus:ring-2 focus:ring-sv-border-focus",
+    "bg-sv-surface-raised hover:bg-sv-surface-hover text-sv-text border border-sv-border shadow-sv-sm font-medium focus-visible:ring-2 focus-visible:ring-sv-border-focus",
   outline:
-    "bg-transparent hover:bg-sv-surface-raised text-sv-text border border-sv-border font-medium focus:ring-2 focus:ring-sv-border-focus",
+    "bg-transparent hover:bg-sv-surface-raised text-sv-text border border-sv-border font-medium focus-visible:ring-2 focus-visible:ring-sv-border-focus",
   ghost:
-    "bg-transparent hover:bg-sv-surface-hover text-sv-text-secondary hover:text-sv-text font-medium border border-transparent focus:ring-2 focus:ring-sv-border-focus",
+    "bg-transparent hover:bg-sv-surface-hover text-sv-text-secondary hover:text-sv-text font-medium border border-transparent focus-visible:ring-2 focus-visible:ring-sv-border-focus",
   danger:
-    "bg-sv-error-subtle hover:bg-sv-status-error/20 text-sv-error-text border border-sv-error-border font-medium focus:ring-2 focus:ring-sv-status-error/40",
+    "bg-sv-error-subtle hover:bg-sv-status-error/20 text-sv-error-text border border-sv-error-border font-medium focus-visible:ring-2 focus-visible:ring-sv-status-error/50",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -61,7 +61,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={isDisabled}
         aria-busy={isLoading}
-        className={`inline-flex items-center justify-center font-sans transition-all duration-sv-fast select-none cursor-pointer outline-none active:scale-[0.98] ${
+        className={`inline-flex items-center justify-center font-sans transition-[background-color,border-color,color,transform,opacity] duration-sv-fast select-none cursor-pointer focus-visible:outline-none active:scale-[0.98] ${
           variantStyles[variant]
         } ${sizeStyles[size]} ${
           isDisabled

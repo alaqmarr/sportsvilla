@@ -251,14 +251,17 @@ export default function CheckinScanner({ sports }: { sports: any[] }) {
         </div>
         
         {showScanner && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[100]">
-            <div className="bg-[#161923] border border-[#2a2d3e] rounded-xl p-8 w-full max-w-md shadow-2xl">
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[110] p-4 sv-modal-backdrop"
+            onClick={(e) => { if (e.target === e.currentTarget) closeScanner(); }}
+          >
+            <div className="bg-sv-surface border border-sv-border ring-1 ring-white/5 rounded-2xl p-6 sm:p-8 w-full max-w-lg shadow-2xl sv-modal-panel">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-lg font-semibold font-sans text-white">Scan QR Code</h2>
-                <button type="button" className="text-gray-400 hover:text-white bg-[#1c1f2e] hover:bg-[#2a2d3e] rounded-lg p-2 transition-colors cursor-pointer border-none" onClick={closeScanner}><FiX /></button>
+                <h2 className="text-lg font-semibold font-sans text-sv-text">Scan QR Code</h2>
+                <button type="button" className="text-sv-text-secondary hover:text-sv-text bg-sv-surface-raised hover:bg-sv-surface-hover rounded-lg p-2 transition-colors cursor-pointer border-none" onClick={closeScanner} aria-label="Close scanner"><FiX /></button>
               </div>
-              <div id="reader" className="w-full bg-black rounded-xl overflow-hidden border border-[#2a2d3e] html5-qrcode-custom"></div>
-              <p className="text-center text-gray-500 mt-6 text-sm">Point camera at the ticket's Digital QR</p>
+              <div id="reader" className="w-full bg-black rounded-xl overflow-hidden border border-sv-border html5-qrcode-custom"></div>
+              <p className="text-center text-sv-text-secondary mt-5 text-sm">Point camera at the ticket&apos;s Digital QR</p>
             </div>
           </div>
         )}
@@ -266,14 +269,17 @@ export default function CheckinScanner({ sports }: { sports: any[] }) {
 
       {/* Check-in Modal */}
       {showModal && scannedData && scannedData.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#161923] border border-[#2a2d3e] rounded-2xl w-full max-w-lg shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="flex justify-between items-center p-6 border-b border-[#2a2d3e]">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <FiCheckCircle className="text-emerald-500" /> Ticket Details
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm sv-modal-backdrop"
+          onClick={(e) => { if (e.target === e.currentTarget) { setShowModal(false); setScannedData(null); } }}
+        >
+          <div className="bg-sv-surface border border-sv-border ring-1 ring-white/5 rounded-2xl w-full max-w-xl shadow-2xl flex flex-col max-h-[90dvh] sv-modal-panel">
+            <div className="flex justify-between items-center p-6 border-b border-sv-border-subtle">
+              <h2 className="text-xl font-bold text-sv-text flex items-center gap-2">
+                <FiCheckCircle className="text-sv-success" /> Ticket Details
               </h2>
-              <button onClick={() => { setShowModal(false); setScannedData(null); }} className="text-gray-400 hover:text-white transition-colors cursor-pointer p-1">
-                <FiX size={24} />
+              <button type="button" onClick={() => { setShowModal(false); setScannedData(null); }} className="text-sv-text-secondary hover:text-sv-text transition-colors cursor-pointer p-1" aria-label="Close ticket details">
+                <FiX size={22} />
               </button>
             </div>
             

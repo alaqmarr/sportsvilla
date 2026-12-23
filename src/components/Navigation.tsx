@@ -54,46 +54,6 @@ interface NavGroup {
 
 const STORAGE_KEY = "sv_admin_sidebar_collapsed";
 
-const routeLabelMap: Record<string, string> = {
-  admin: "Admin",
-  nfc: "NFC",
-  assign: "Assign Card",
-  lookup: "Lookup Member",
-  transactions: "Transactions Ledger",
-  wallet: "Wallet POS",
-  kiosk: "Check-in Kiosk",
-  "app-logs": "System Logs",
-  "app-versions": "App Versions",
-  attendance: "Attendance Kiosk",
-  audit: "Audit Logs",
-  banners: "Homepage Banners",
-  bookings: "Sports Bookings",
-  calendar: "Booking Calendar",
-  checkin: "Entry Check-in",
-  coupons: "Coupons",
-  loyalty: "Loyalty Leaderboard",
-  members: "Members Directory",
-  phonepe: "PhonePe Analytics",
-  plans: "Membership Plans",
-  razorpay: "Razorpay Analytics",
-  reports: "Reports",
-  revenue: "Revenue Analytics",
-  member: "Member Reports",
-  memberships: "Membership Reports",
-  server: "Server Health",
-  settings: "Settings",
-  sports: "Sports",
-  tournaments: "Tournaments",
-  turfs: "Grounds & Turfs",
-  wallets: "Member Wallets",
-  whatsapp: "WhatsApp",
-  dashboard: "Analytics Dashboard",
-  "whatsapp-admin": "WhatsApp CRM",
-  health: "Health & Diagnostics",
-  templates: "Templates Tester",
-  events: "Event Triggers",
-};
-
 export function Navigation({
   children,
   admin,
@@ -137,6 +97,16 @@ export function Navigation({
   useEffect(() => {
     setIsMobileSidebarOpen(false);
   }, [pathname]);
+
+  // Close mobile sidebar on Escape key
+  useEffect(() => {
+    if (!isMobileSidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileSidebarOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileSidebarOpen]);
 
   // Update IST Clock
   useEffect(() => {
@@ -284,7 +254,7 @@ export function Navigation({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-sv-bg overflow-x-hidden font-sans text-sv-text">
+    <div className="flex flex-col min-h-dvh bg-sv-bg overflow-x-clip font-sans text-sv-text">
       {/* Mobile Topbar */}
       <div className="lg:hidden bg-sv-surface border-b border-sv-border px-4 py-3 flex justify-between items-center sticky top-0 z-40 shadow-sv-sm">
         <div className="flex items-center gap-3">
@@ -302,24 +272,34 @@ export function Navigation({
 
         <div className="flex items-center gap-2">
           {currentTime && (
-            <span className="text-[10px] font-mono text-sv-text-muted hidden sm:inline-block">
+            <span className="text-[10px] font-mono tabular-nums text-sv-text-muted hidden sm:inline-block">
               {currentTime}
             </span>
           )}
           <button
             type="button"
             onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
-            className="p-2 text-sv-text hover:bg-sv-surface-raised rounded-sv-sm transition-colors cursor-pointer"
+            className="p-2 text-sv-text hover:bg-sv-surface-raised rounded-sv-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sv-brand"
             aria-label="Toggle navigation menu"
+            aria-expanded={isMobileSidebarOpen}
           >
             {isMobileSidebarOpen ? <FiX size={22} /> : <FiMenu size={22} />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Drawer Backdrop */}
+      {isMobileSidebarOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40 sv-modal-backdrop"
+          aria-hidden="true"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
       {/* Desktop & Mobile Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full bg-sv-surface border-r border-sv-border flex flex-col z-50 transition-all duration-300 ease-sv-default ${
+        className={`fixed top-0 left-0 h-full bg-sv-surface border-r border-sv-border flex flex-col z-50 transition-[width,transform] duration-300 ease-sv-default ${
           // Mobile drawer logic
           isMobileSidebarOpen
             ? "translate-x-0 shadow-sv-xl w-64"
@@ -337,7 +317,7 @@ export function Navigation({
         >
           <LinkComponent
             href="/"
-            className={`flex items-center gap-2 overflow-hidden transition-all ${
+            className={`flex items-center gap-2 overflow-hidden transition-opacity ${
               isCollapsed ? "lg:hidden" : ""
             }`}
           >
@@ -499,7 +479,7 @@ export function Navigation({
 
       {/* Main Content Layout Container */}
       <div
-        className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ease-sv-default ${
+        className={`flex-1 flex flex-col min-h-dvh transition-[margin] duration-300 ease-sv-default ${
           isCollapsed ? "lg:ml-20" : "lg:ml-64"
         }`}
       >
@@ -540,7 +520,7 @@ export function Navigation({
           <div className="flex items-center gap-3 flex-shrink-0">
             {/* Live IST Clock */}
             {currentTime && (
-              <div className="hidden md:flex items-center gap-1.5 text-xs text-sv-text-muted font-mono bg-sv-surface-raised px-2.5 py-1 rounded-sv-sm border border-sv-border">
+              <div className="hidden md:flex items-center gap-1.5 text-xs text-sv-text-secondary font-mono tabular-nums bg-sv-surface-raised px-2.5 py-1 rounded-sv-sm border border-sv-border">
                 <FiClock className="text-sv-text-muted text-[11px]" />
                 <span>{currentTime}</span>
               </div>
@@ -554,7 +534,7 @@ export function Navigation({
                   nfc.enableWebNfc();
                 }
               }}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-sv-sm text-xs font-semibold uppercase tracking-wider border transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-sv-sm text-xs font-semibold border transition-colors ${
                 nfc.isWebNfcActive
                   ? "bg-sv-success-subtle border-sv-success-border text-sv-success-text cursor-default"
                   : nfc.isWebNfcSupported
@@ -614,7 +594,7 @@ export function Navigation({
 
         {/* Main Content Area */}
         <main
-          className={`flex-1 w-full overflow-x-hidden ${
+          className={`flex-1 w-full overflow-x-clip ${
             pathname.startsWith("/whatsapp-admin") ||
             pathname.includes("/kiosk") ||
             pathname.startsWith("/admin/nfc")

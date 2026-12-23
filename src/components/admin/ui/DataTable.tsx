@@ -32,6 +32,7 @@ export interface DataTableProps<T> {
   emptyAction?: React.ReactNode;
   stickyHeader?: boolean;
   onRowClick?: (row: T) => void;
+  borderless?: boolean;
   className?: string;
   pagination?: DataTablePagination;
 }
@@ -48,6 +49,7 @@ export function DataTable<T>({
   emptyAction,
   stickyHeader = false,
   onRowClick,
+  borderless = false,
   className = "",
   pagination,
 }: DataTableProps<T>) {
@@ -64,7 +66,11 @@ export function DataTable<T>({
 
   return (
     <div
-      className={`border border-sv-border bg-sv-surface rounded-sv-lg overflow-hidden shadow-sv-sm flex flex-col ${className}`}
+      className={`${
+        borderless
+          ? "bg-transparent overflow-hidden flex flex-col"
+          : "border border-sv-border bg-sv-surface rounded-sv-lg overflow-hidden shadow-sv-sm flex flex-col"
+      } ${className}`}
     >
       <div className="overflow-x-auto styled-scrollbar flex-1">
         <table className="w-full text-left text-sm border-collapse">
@@ -179,7 +185,7 @@ export function DataTable<T>({
               <FiChevronLeft />
               <span className="hidden sm:inline">Prev</span>
             </button>
-            <span className="px-2 py-1 text-sv-text font-semibold">
+            <span className="px-2 py-1 text-sv-text font-semibold tabular-nums">
               {pagination.page} / {pagination.totalPages || 1}
             </span>
             <button

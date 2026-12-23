@@ -67,7 +67,7 @@ export function Switch({
           e.stopPropagation();
           handleToggle();
         }}
-        className={`relative inline-flex flex-shrink-0 cursor-pointer rounded-full transition-colors duration-sv-fast ease-sv-default focus:outline-none focus:ring-2 focus:ring-sv-brand/40 ${
+        className={`relative inline-flex flex-shrink-0 cursor-pointer rounded-full transition-colors duration-sv-fast ease-sv-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sv-brand/60 ${
           isSmall ? "h-5 w-9" : "h-6 w-11"
         } ${
           checked

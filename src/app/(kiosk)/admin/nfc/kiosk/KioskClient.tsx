@@ -39,6 +39,7 @@ interface KioskClientProps {
 export default function KioskClient({ initialTransactions = [] }: KioskClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showAlert } = useAlert();
   
   useEffect(() => {
     const success = searchParams.get("success");
@@ -50,18 +51,18 @@ export default function KioskClient({ initialTransactions = [] }: KioskClientPro
     if (success === "1" || success === "true" || bookingId) {
       if (status === "pending") {
         playNfcSound("success");
-        alert("Payment initiated successfully! Check dashboard for final status.");
+        showAlert("Payment Initiated", "Payment initiated successfully. Check the dashboard for final status.", "info");
       } else {
         playNfcSound("success");
-        alert("Payment successful and you are checked in!");
+        showAlert("Checked In", "Payment successful and you are checked in.", "success");
       }
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (error) {
       playNfcSound("error");
-      alert("Booking failed or cancelled.");
+      showAlert("Booking Failed", "Booking failed or was cancelled.", "error");
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [searchParams]);
+  }, [searchParams, showAlert]);
 
   // Activity feed state
   const [activityFeed, setActivityFeed] = useState<any[]>(initialTransactions);
@@ -479,7 +480,7 @@ export default function KioskClient({ initialTransactions = [] }: KioskClientPro
               <div className="h-64 flex flex-col items-center justify-center text-slate-500 text-sm">
                 <FiZap className="text-3xl mb-2 opacity-40" />
                 <p>No recent scans yet today</p>
-                <p className="text-xs text-slate-600">Scans will stream here in real-time</p>
+                <p className="text-xs text-sv-text-secondary">Scans will stream here in real-time</p>
               </div>
             ) : (
               activityFeed.map((item) => {

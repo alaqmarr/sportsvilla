@@ -58,9 +58,9 @@ export default function BannersClient({ initialBanners, sports }: { initialBanne
         <h1 className="text-2xl font-bold">Homepage Banners</h1>
       </div>
 
-      <div className="bg-[#161923] p-6 rounded-lg shadow space-y-4">
-        <h2 className="text-lg font-semibold">Upload New Banner</h2>
-        <div className="text-sm text-gray-500 mb-2">
+      <div className="bg-sv-surface border border-sv-border p-6 rounded-sv-lg shadow-sv-sm space-y-4">
+        <h2 className="text-lg font-semibold text-sv-text">Upload New Banner</h2>
+        <div className="text-sm text-sv-text-secondary mb-2">
           Recommended resolution: 1080x450 (21:9) for optimal mobile viewing.
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -68,30 +68,30 @@ export default function BannersClient({ initialBanners, sports }: { initialBanne
             type="file" 
             accept="image/*"
             onChange={e => setFile(e.target.files?.[0] || null)}
-            className="border border-[#2a2d3e] p-2 rounded bg-[#0b0e14] text-white"
+            className="border border-sv-border p-2 rounded-sv-sm bg-sv-bg text-sv-text"
           />
           <input 
             type="text" 
             placeholder="Banner Title (Optional)" 
             value={title}
             onChange={e => setTitle(e.target.value)}
-            className="border border-[#2a2d3e] p-2 rounded bg-[#0b0e14] text-white"
+            className="border border-sv-border p-2 rounded-sv-sm bg-sv-bg text-sv-text placeholder:text-sv-text-muted"
           />
           <select 
             value={targetSportId}
             onChange={e => setTargetSportId(e.target.value)}
-            className="border border-[#2a2d3e] p-2 rounded bg-[#0b0e14] text-white"
+            className="border border-sv-border p-2 rounded-sv-sm bg-sv-bg text-sv-text [color-scheme:dark] cursor-pointer"
           >
-            <option value="">Global Banner (All Users)</option>
+            <option value="" className="bg-sv-surface text-sv-text">Global Banner (All Users)</option>
             {sports.map(s => (
-              <option key={s.id} value={s.id}>Target: {s.name} players</option>
+              <option key={s.id} value={s.id} className="bg-sv-surface text-sv-text">Target: {s.name} players</option>
             ))}
           </select>
         </div>
         <button 
           disabled={!file || isUploading}
           onClick={handleUpload}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded disabled:opacity-50"
+          className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-sv-sm disabled:opacity-50 cursor-pointer transition-colors"
         >
           {isUploading ? "Uploading..." : "Upload Banner"}
         </button>
@@ -99,26 +99,26 @@ export default function BannersClient({ initialBanners, sports }: { initialBanne
 
       <div className="space-y-4">
         {banners.map(b => (
-          <div key={b.id} className="bg-[#161923] p-4 rounded-lg shadow flex items-center justify-between">
+          <div key={b.id} className="bg-sv-surface border border-sv-border p-4 rounded-sv-lg shadow-sv-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center space-x-4">
-              <img src={b.imageUrl} alt={b.title || "Banner"} className="h-24 w-auto object-contain rounded" />
+              <img src={b.imageUrl} alt={b.title || "Banner"} className="h-24 w-auto object-contain rounded-sv-sm" />
               <div>
-                <h3 className="font-semibold">{b.title || "Untitled Banner"}</h3>
-                <p className="text-sm text-gray-500">
+                <h3 className="font-semibold text-sv-text">{b.title || "Untitled Banner"}</h3>
+                <p className="text-sm text-sv-text-secondary">
                   Target: {b.targetSport ? b.targetSport.name : "Global"}
                 </p>
-                <span className={`inline-block px-2 py-1 text-xs rounded mt-1 ${b.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                <span className={`inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full border mt-1.5 ${b.isActive ? 'bg-sv-success-subtle text-sv-success-text border-sv-success-border' : 'bg-sv-error-subtle text-sv-error-text border-sv-error-border'}`}>
                   {b.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
             </div>
-            <div className="space-x-2">
+            <div className="flex items-center gap-2">
               <button 
                 onClick={async () => {
                   await toggleBannerStatus(b.id, !b.isActive);
                   setBanners(banners.map(banner => banner.id === b.id ? { ...banner, isActive: !b.isActive } : banner));
                 }}
-                className="px-3 py-1 bg-[#0b0e14] rounded hover:bg-[#2a2d3e]"
+                className="px-3.5 py-2 text-sm font-medium bg-sv-bg border border-sv-border text-sv-text rounded-sv-sm hover:bg-sv-surface-hover cursor-pointer transition-colors"
               >
                 {b.isActive ? 'Deactivate' : 'Activate'}
               </button>
@@ -137,7 +137,7 @@ export default function BannersClient({ initialBanners, sports }: { initialBanne
                     "error"
                   );
                 }}
-                className="px-3 py-1 bg-red-100 text-red-600 rounded hover:bg-red-200"
+                className="px-3.5 py-2 text-sm font-medium bg-sv-error-subtle text-sv-error-text border border-sv-error-border rounded-sv-sm hover:bg-sv-status-error/25 cursor-pointer transition-colors"
               >
                 Delete
               </button>

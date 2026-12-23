@@ -291,8 +291,8 @@ export default function PortalClient({ member, activePlans, expiredPlans, attend
                         ? (attendedDay 
                             ? 'text-emerald-600' 
                             : !isAllowedDay 
-                              ? 'text-gray-300'
-                              : 'text-gray-500'
+                              ? 'text-gray-500'
+                              : 'text-gray-700'
                           ) 
                         : 'text-gray-400'
                     }`}>
@@ -320,7 +320,7 @@ export default function PortalClient({ member, activePlans, expiredPlans, attend
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-gray-300 mt-6">
+        <p className="text-center text-xs text-gray-500 mt-6">
           © {new Date().getFullYear()} Sportsvilla. All rights reserved.
         </p>
       </div>

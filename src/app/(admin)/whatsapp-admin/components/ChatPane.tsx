@@ -21,9 +21,9 @@ const MessageStatus = ({ status }: { status: string; errorMessage?: string | nul
     case "READ":
       return <DoubleTick className="text-[#53bdeb] shrink-0" />;
     case "DELIVERED":
-      return <DoubleTick className="text-[#667781] dark:text-white/60 shrink-0" />;
+      return <DoubleTick className="text-white/65 shrink-0" />;
     case "SENT":
-      return <SingleTick className="text-[#667781] dark:text-white/60 shrink-0" />;
+      return <SingleTick className="text-white/65 shrink-0" />;
     case "FAILED":
       return (
         <div className="relative group flex items-center justify-center cursor-help shrink-0">
@@ -141,10 +141,10 @@ export function ChatPane({
 
   if (!selectedPhone) {
     return (
-      <section className="flex-1 flex flex-col h-full bg-[#E5DDD5] dark:bg-[#0b141a] relative">
-        <div className="h-full flex items-center justify-center">
+      <section className="flex-1 flex flex-col h-full bg-[#0b141a] relative">
+        <div className="h-full flex items-center justify-center p-6">
           <EmptyState 
-            icon={<FaWhatsapp className="w-12 h-12 text-sv-brand/30" />}
+            icon={<FaWhatsapp className="w-12 h-12 text-sv-brand/40" />}
             title="WhatsApp CRM" 
             description="Select a conversation from the left to start messaging."
           />
@@ -154,9 +154,9 @@ export function ChatPane({
   }
 
   return (
-    <section className="flex-1 flex flex-col h-full bg-[#E5DDD5] dark:bg-[#0b141a] relative">
+    <section className="flex-1 flex flex-col h-full bg-[#0b141a] relative">
       {/* Chat Header */}
-      <header className="bg-sv-surface border-b border-sv-border border-[#2a2d3e] p-3 flex items-center justify-between shrink-0 shadow-sm z-10">
+      <header className="bg-sv-surface border-b border-sv-border p-3 flex items-center justify-between shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
           <Avatar name={selectedConv?.memberName || "User"} size="md" />
           <div>
@@ -182,24 +182,23 @@ export function ChatPane({
 
       {/* Chat Body Wrapper */}
       <div className="flex-1 relative overflow-hidden flex flex-col">
-        {/* Static Background Layer */}
+        {/* Static Dark Wallpaper Layer */}
         <div 
-          className="absolute inset-0 pointer-events-none z-0" 
+          className="absolute inset-0 pointer-events-none z-0 invert opacity-[0.06]" 
           style={{
             backgroundImage: 'url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png")',
             backgroundSize: '400px',
             backgroundRepeat: 'repeat',
-            opacity: 0.95
           }}
         />
-        <div className="absolute inset-0 bg-[#E5DDD5]/40 dark:bg-[#0b141a]/80 pointer-events-none mix-blend-overlay z-0" />
+        <div className="absolute inset-0 bg-[#0b141a]/40 pointer-events-none z-0" />
 
         {/* Scrolling Content */}
         <div className="flex-1 overflow-y-auto p-4 flex flex-col space-y-4 styled-scrollbar relative z-10">
         {chatMessages.length === 0 ? (
-          <div className="m-auto bg-[#161923]/90 p-4 rounded-xl shadow-sm text-center">
+          <div className="m-auto bg-sv-surface-raised/95 border border-sv-border px-6 py-4 rounded-xl shadow-sm text-center">
             <h4 className="font-bold text-sv-text mb-1">No messages yet</h4>
-            <p className="text-sm text-sv-text-muted">Start the conversation by sending a template.</p>
+            <p className="text-sm text-sv-text-secondary">Start the conversation by sending a template.</p>
           </div>
         ) : (
           (() => {
@@ -214,18 +213,18 @@ export function ChatPane({
               return (
                 <React.Fragment key={idx}>
                   {showDate && (
-                    <div className="flex justify-center my-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                      <span className="bg-[#161923]/90 dark:bg-sv-surface-raised px-3 py-1 rounded-lg shadow-sm text-[11px] font-medium text-sv-text-muted uppercase tracking-wider">
+                    <div className="flex justify-center my-2">
+                      <span className="bg-sv-surface-raised/95 border border-sv-border px-3 py-1 rounded-lg shadow-sm text-[11px] font-medium text-sv-text-secondary">
                         {dateStr}
                       </span>
                     </div>
                   )}
-                  <div className={`flex flex-col group animate-in fade-in slide-in-from-bottom-2 duration-300 ${isOutgoing ? "items-end" : "items-start"}`}>
+                  <div className={`flex flex-col group ${isOutgoing ? "items-end" : "items-start"}`}>
                 <div className="flex items-end gap-1.5 max-w-xl">
                   {!isOutgoing && (
                     <button
                       onClick={() => setReplyingTo({ id: msg.id, wamid: msg.wamid, content: msg.content, sender: `+91 ${selectedPhone}` })}
-                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full bg-sv-surface hover:bg-sv-surface-hover text-sv-text-muted hover:text-sv-text transition-opacity shrink-0 mb-1"
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full bg-sv-surface hover:bg-sv-surface-hover text-sv-text-secondary hover:text-sv-text transition-opacity shrink-0 mb-1"
                     >
                       <FiCornerUpLeft size={13} />
                     </button>
@@ -233,25 +232,25 @@ export function ChatPane({
                   <div
                     className={`px-3 py-2 shadow-sm relative ${
                       isOutgoing 
-                        ? "bg-[#d9fdd3] dark:bg-[#005c4b] text-sv-text rounded-lg rounded-tr-none" 
-                        : "bg-[#161923] dark:bg-[#202c33] text-sv-text rounded-lg rounded-tl-none border border-[#2a2d3e] border-black/5 dark:border-white/5"
+                        ? "bg-[#005c4b] text-[#e9edef] rounded-lg rounded-tr-none" 
+                        : "bg-[#202c33] text-[#e9edef] rounded-lg rounded-tl-none border border-white/5"
                     }`}
                   >
                     {/* Tail SVG */}
                     {isOutgoing ? (
-                      <svg viewBox="0 0 8 13" width="8" height="13" className="absolute top-0 -right-[8px] text-[#d9fdd3] dark:text-[#005c4b]">
+                      <svg viewBox="0 0 8 13" width="8" height="13" className="absolute top-0 -right-[8px] text-[#005c4b]">
                         <path opacity=".13" d="M5.188 1H0v11.193l6.467-8.625C7.526 2.156 6.958 1 5.188 1z" />
                         <path fill="currentColor" d="M5.188 0H0v11.193l6.467-8.625C7.526 1.156 6.958 0 5.188 0z" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 8 13" width="8" height="13" className="absolute top-0 -left-[8px] text-white dark:text-[#202c33]">
+                      <svg viewBox="0 0 8 13" width="8" height="13" className="absolute top-0 -left-[8px] text-[#202c33]">
                         <path opacity=".13" fill="#000000" d="M1.533 3.568L8 12.193V1H2.812C1.042 1 .474 2.156 1.533 3.568z" />
                         <path fill="currentColor" d="M1.533 2.568L8 11.193V0H2.812C1.042 0 .474 1.156 1.533 2.568z" />
                       </svg>
                     )}
                     {/* Context / Replied Message */}
                     {msg.contextMessageId && (
-                      <div className={`text-[10px] mb-1 p-1.5 rounded border-l-2 ${isOutgoing ? 'bg-black/10 border-white/40' : 'bg-sv-bg border-sv-brand'} opacity-80 line-clamp-2`}>
+                      <div className={`text-[10px] mb-1 p-1.5 rounded border-l-2 ${isOutgoing ? 'bg-black/20 border-white/40 text-white/80' : 'bg-black/20 border-sv-brand text-white/80'} line-clamp-2`}>
                         Replying to previous message...
                       </div>
                     )}
@@ -260,8 +259,8 @@ export function ChatPane({
                       {renderWhatsAppRichText(msg.content)}
                     </div>
                     
-                    <div className={`flex items-center justify-end gap-1 mt-1 ${isOutgoing ? 'text-[#667781] dark:text-white/60' : 'text-[#667781] dark:text-white/60'}`}>
-                      <span className="text-[10px] font-medium tracking-tight">
+                    <div className="flex items-center justify-end gap-1 mt-1 text-white/65">
+                      <span className="text-[10px] font-medium tracking-tight tabular-nums">
                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {isOutgoing && <MessageStatus status={msg.status} errorMessage={msg.errorMessage} />}
@@ -289,7 +288,7 @@ export function ChatPane({
 
       {/* Replying To Banner */}
       {replyingTo && (
-        <div className="bg-sv-surface px-4 py-2 flex items-center justify-between shrink-0 border-t border-sv-border border-[#2a2d3e]">
+        <div className="bg-sv-surface px-4 py-2 flex items-center justify-between shrink-0 border-t border-sv-border">
           <div className="flex items-center gap-2 border-l-4 border-sv-brand pl-3">
             <div>
               <p className="text-xs font-bold text-sv-brand">Replying to {replyingTo.sender}</p>

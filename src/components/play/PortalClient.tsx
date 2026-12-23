@@ -288,9 +288,9 @@ export default function PortalClient({
                 <div 
                   key={index} 
                   className={`h-8 flex items-center justify-center rounded-lg transition-colors ${
-                    !inCurrentMonth ? 'text-gray-300' :
+                    !inCurrentMonth ? 'text-gray-400' :
                     isToday ? 'bg-orange-500 text-white font-bold' :
-                    isAllowed ? 'text-gray-700 hover:bg-orange-50' : 'text-gray-300 line-through'
+                    isAllowed ? 'text-gray-700 hover:bg-orange-50' : 'text-gray-500 line-through'
                   }`}
                 >
                   {d.getDate()}

@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AlertProvider } from "@/components/AlertProvider";
-import { NfcSimulatorPanel } from "@/components/nfc/NfcSimulatorPanel";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -29,7 +28,6 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
